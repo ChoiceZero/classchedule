@@ -1,0 +1,150 @@
+import 'dart:convert';
+
+import 'package:classchedule/app.dart';
+import 'package:classchedule/models/class_block.dart';
+import 'package:classchedule/models/sample_data.dart';
+import 'package:classchedule/store/schedule_store.dart';
+import 'package:classchedule/widgets/class_card.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<ScheduleStore> makeStore({String? raw}) async {
+  SharedPreferences.setMockInitialValues(
+    raw == null ? {} : {ScheduleStore.storageKey: raw},
+  );
+  final prefs = await SharedPreferences.getInstance();
+  final store = ScheduleStore(prefs);
+  await store.load();
+  return store;
+}
+
+String encoded(List<ClassBlock> blocks) =>
+    jsonEncode([for (final block in blocks) block.toJson()]);
+
+void main() {
+  testWidgets('week overview shows sample classes and live Now tab', (
+    tester,
+  ) async {
+    final store = await makeStore();
+    // Thursday, Dec 24 2026, 10:20 — Physics 10:00–10:50 is in progress.
+    DateTime clock() => DateTime(2026, 12, 24, 10, 20);
+
+    await tester.pumpWidget(ClasscheduleApp(store: store, clock: clock));
+    await tester.pump();
+
+    expect(find.text('Week overview'), findsOneWidget);
+    expect(find.text('Dec 21 – 27'), findsOneWidget);
+    expect(find.text('THIS WEEK'), findsOneWidget);
+    expect(find.text('26 classes'), findsOneWidget);
+    expect(find.text('Mathematics'), findsWidgets);
+    expect(find.text('Physics'), findsWidgets);
+    expect(find.text('Today'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.play_circle_rounded));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Right now'), findsOneWidget);
+    expect(find.text('IN CLASS'), findsOneWidget);
+    expect(find.text('30 min'), findsOneWidget);
+    expect(find.text('left'), findsOneWidget);
+    expect(find.text('Ends at 10:50 AM'), findsOneWidget);
+    expect(find.text('Up next'), findsOneWidget);
+    expect(find.text('Mathematics'), findsWidgets);
+    expect(find.text('in 40 min'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Now tab shows Rest and countdown between classes', (
+    tester,
+  ) async {
+    final store = await makeStore();
+    // 10:55 — Physics ended at 10:50, Mathematics starts at 11:00.
+    DateTime clock() => DateTime(2026, 12, 24, 10, 55);
+
+    await tester.pumpWidget(ClasscheduleApp(store: store, clock: clock));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.play_circle_rounded));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('FREE TIME'), findsOneWidget);
+    expect(find.text('Rest'), findsOneWidget);
+    expect(find.text('5 min'), findsOneWidget);
+    expect(find.text('to go'), findsOneWidget);
+    expect(find.text('Take a break before Mathematics.'), findsOneWidget);
+    expect(find.text('Next: Mathematics · Today, 11:00 AM'), findsOneWidget);
+    expect(find.text('in 5 min'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('empty week validates name and adds first class', (tester) async {
+    final store = await makeStore(raw: '[]');
+    DateTime clock() => DateTime(2026, 12, 24, 10, 20);
+
+    await tester.pumpWidget(ClasscheduleApp(store: store, clock: clock));
+    await tester.pump();
+
+    expect(find.text('Your week is wide open'), findsOneWidget);
+    expect(find.text('26 classes'), findsNothing);
+
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Add class'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add class'), findsWidgets);
+
+    final save = find.widgetWithText(FilledButton, 'Add class');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pump();
+    expect(find.text('Give this class a name.'), findsOneWidget);
+    expect(store.classes, isEmpty);
+
+    await tester.enterText(find.byType(TextField), 'Calculus');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(store.classes.length, 1);
+    expect(store.classes.single.name, 'Calculus');
+    // Thursday is preselected because the fixed clock is a school day.
+    expect(store.classes.single.day, DateTime.thursday);
+    expect(find.text('Calculus'), findsOneWidget);
+    expect(find.text('1 class'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('editing into an overlapping slot shows inline conflict error', (
+    tester,
+  ) async {
+    final store = await makeStore();
+    DateTime clock() => DateTime(2026, 12, 24, 10, 20);
+
+    await tester.pumpWidget(ClasscheduleApp(store: store, clock: clock));
+    await tester.pump();
+
+    // First card is Monday Mathematics 08:00–08:50.
+    await tester.tap(find.byType(ClassCard).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit class'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Tue'));
+    await tester.pump();
+
+    final save = find.widgetWithText(FilledButton, 'Save changes');
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.pump();
+
+    expect(find.textContaining('Overlaps Physics'), findsOneWidget);
+    expect(store.classes.length, sampleWeek.length);
+    final math = store.byId('sample-mon-math')!;
+    expect(math.day, DateTime.monday);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+}
