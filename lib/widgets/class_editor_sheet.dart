@@ -30,18 +30,23 @@ Future<void> _undoDelete(
   ClassBlock removed,
 ) async {
   String? problem;
+  SnackBarAction? action;
   try {
     final conflict = await store.restoreClass(removed);
     if (conflict != null) {
       problem = '${conflict.name} now takes the time of ${removed.name}.';
     }
   } on ScheduleSaveException {
-    problem = 'Could not restore ${removed.name}. Try again.';
+    problem = 'Could not restore ${removed.name}.';
+    action = SnackBarAction(
+      label: 'Try again',
+      onPressed: () => _undoDelete(store, messenger, removed),
+    );
   }
   if (problem == null || !messenger.mounted) return;
   messenger
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(problem)));
+    ..showSnackBar(SnackBar(content: Text(problem), action: action));
 }
 
 class ClassEditorSheet extends StatefulWidget {

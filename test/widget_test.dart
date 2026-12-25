@@ -252,6 +252,45 @@ void main() {
     expect(find.text('Could not delete the class. Try again.'), findsOneWidget);
     expect(store.classes.length, sampleWeek.length);
 
+    // A failed Undo can be tried again.
+    prefs.failing = false;
+    await tester.ensureVisible(delete);
+    await tester.pumpAndSettle();
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    expect(store.classes.length, sampleWeek.length - 1);
+    prefs.failing = true;
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(store.classes.length, sampleWeek.length - 1);
+    prefs.failing = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(store.classes.length, sampleWeek.length);
+
     await tester.pumpWidget(const SizedBox());
+  });
+
+  test('a change made during one that fails keeps the saved classes', () async {
+    final prefs = FlakyPrefs();
+    final store = ScheduleStore(prefs);
+    await store.load();
+    final art = ClassBlock(
+      id: 'art',
+      name: 'Art',
+      day: DateTime.sunday,
+      startMinute: 600,
+      durationMinutes: 50,
+    );
+    prefs.failing = true;
+    final both = [store.clearAll(), store.saveClass(art)];
+    for (final change in both) {
+      await expectLater(change, throwsA(isA<ScheduleSaveException>()));
+    }
+    expect(store.classes.length, sampleWeek.length);
+
+    prefs.failing = false;
+    await store.saveClass(art);
+    expect(store.classes.length, sampleWeek.length + 1);
   });
 }

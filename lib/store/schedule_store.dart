@@ -26,6 +26,7 @@ class ScheduleStore extends ChangeNotifier {
 
   final SharedPreferences _prefs;
   List<ClassBlock> _classes = const [];
+  Future<void> _lastChange = Future.value();
 
   List<ClassBlock> get classes => List.unmodifiable(_classes);
 
@@ -56,7 +57,7 @@ class ScheduleStore extends ChangeNotifier {
     return overlappingClass(_classes, draft);
   }
 
-  Future<void> saveClass(ClassBlock block) async {
+  Future<void> saveClass(ClassBlock block) => _inTurn(() async {
     final index = _classes.indexWhere((item) => item.id == block.id);
     final next = List<ClassBlock>.of(_classes);
     if (index >= 0) {
@@ -65,44 +66,51 @@ class ScheduleStore extends ChangeNotifier {
       next.add(block);
     }
     await _commit(next);
-  }
+  });
 
-  Future<ClassBlock?> removeClass(String id) async {
+  Future<ClassBlock?> removeClass(String id) => _inTurn(() async {
     final index = _classes.indexWhere((item) => item.id == id);
     if (index < 0) return null;
     final removed = _classes[index];
     final next = List<ClassBlock>.of(_classes)..removeAt(index);
     await _commit(next);
     return removed;
-  }
+  });
 
   /// Puts a removed class back. Returns the class that has taken its slot
   /// since, in which case nothing changes, or null once it is restored.
-  Future<ClassBlock?> restoreClass(ClassBlock block) async {
+  Future<ClassBlock?> restoreClass(ClassBlock block) => _inTurn(() async {
     if (_classes.any((item) => item.id == block.id)) return null;
     final conflict = overlapFor(block);
     if (conflict != null) return conflict;
     await _commit([..._classes, block]);
     return null;
-  }
+  });
 
-  Future<void> replaceAll(Iterable<ClassBlock> blocks) async {
-    await _commit(List<ClassBlock>.of(blocks));
+  Future<void> replaceAll(Iterable<ClassBlock> blocks) {
+    final next = List<ClassBlock>.of(blocks);
+    return _inTurn(() => _commit(next));
   }
 
   Future<void> clearAll() => replaceAll(const []);
 
+  /// Runs [change] once the changes before it are saved or undone, so it never
+  /// builds on one that then fails.
+  Future<T> _inTurn<T>(Future<T> Function() change) {
+    final result = _lastChange.then((_) => change());
+    _lastChange = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
+  }
+
   /// Shows [next] at once and saves it. If the write fails, the timetable goes
-  /// back to what it was, unless a newer change has replaced it meanwhile.
+  /// back to what it was. Call it only from [_inTurn].
   Future<void> _commit(List<ClassBlock> next) async {
     final previous = _classes;
     _classes = next;
     notifyListeners();
     if (await _write(next)) return;
-    if (identical(_classes, next)) {
-      _classes = previous;
-      notifyListeners();
-    }
+    _classes = previous;
+    notifyListeners();
     throw const ScheduleSaveException();
   }
 
