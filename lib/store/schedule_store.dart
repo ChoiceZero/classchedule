@@ -57,7 +57,11 @@ class ScheduleStore extends ChangeNotifier {
     return overlappingClass(_classes, draft);
   }
 
-  Future<void> saveClass(ClassBlock block) => _inTurn(() async {
+  /// Adds [block], or replaces the class with its id. Returns the class that
+  /// already takes its time, in which case nothing changes, or null once saved.
+  Future<ClassBlock?> saveClass(ClassBlock block) => _inTurn(() async {
+    final conflict = overlapFor(block);
+    if (conflict != null) return conflict;
     final index = _classes.indexWhere((item) => item.id == block.id);
     final next = List<ClassBlock>.of(_classes);
     if (index >= 0) {
@@ -66,6 +70,7 @@ class ScheduleStore extends ChangeNotifier {
       next.add(block);
     }
     await _commit(next);
+    return null;
   });
 
   Future<ClassBlock?> removeClass(String id) => _inTurn(() async {

@@ -181,30 +181,28 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
       });
       return;
     }
-    final conflict = widget.store.overlapFor(draft);
+
+    setState(() => _busy = true);
+    final ClassBlock? conflict;
+    try {
+      conflict = await widget.store.saveClass(draft);
+    } on ScheduleSaveException {
+      _showSaveError('Could not save the class. Try again.');
+      return;
+    }
+    if (!mounted) return;
     if (conflict != null) {
       final range = formatTimeRangeMinutes(
         context,
         draft.startMinute,
         draft.durationMinutes,
       );
-      setState(() {
-        _nameError = null;
-        _formError =
-            'Overlaps ${conflict.name} at $range. '
-            'Change the time or day to avoid double booking.';
-      });
+      _showSaveError(
+        'Overlaps ${conflict.name} at $range. '
+        'Change the time or day to avoid double booking.',
+      );
       return;
     }
-
-    setState(() => _busy = true);
-    try {
-      await widget.store.saveClass(draft);
-    } on ScheduleSaveException {
-      _showSaveError('Could not save the class. Try again.');
-      return;
-    }
-    if (!mounted) return;
     Navigator.of(context).pop(true);
   }
 

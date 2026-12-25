@@ -292,5 +292,17 @@ void main() {
     prefs.failing = false;
     await store.saveClass(art);
     expect(store.classes.length, sampleWeek.length + 1);
+
+    // The time looks free while clearing, but the failed clear gives it back.
+    final taken = store.classes.first;
+    final late = taken.toJson()..['id'] = 'late';
+    prefs.failing = true;
+    final clearing = store.clearAll();
+    final failed = expectLater(clearing, throwsA(isA<ScheduleSaveException>()));
+    final saving = store.saveClass(ClassBlock.tryParse(late)!);
+    await failed;
+    prefs.failing = false;
+    expect((await saving)?.id, taken.id);
+    expect(store.classes.length, sampleWeek.length + 1);
   });
 }
