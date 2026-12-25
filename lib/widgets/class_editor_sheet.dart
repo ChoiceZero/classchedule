@@ -24,6 +24,26 @@ Future<bool?> showClassEditorSheet(
   );
 }
 
+Future<void> _undoDelete(
+  ScheduleStore store,
+  ScaffoldMessengerState messenger,
+  ClassBlock removed,
+) async {
+  String? problem;
+  try {
+    final conflict = await store.restoreClass(removed);
+    if (conflict != null) {
+      problem = '${conflict.name} now takes the time of ${removed.name}.';
+    }
+  } on ScheduleSaveException {
+    problem = 'Could not restore ${removed.name}. Try again.';
+  }
+  if (problem == null || !messenger.mounted) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(problem)));
+}
+
 class ClassEditorSheet extends StatefulWidget {
   const ClassEditorSheet({
     super.key,
@@ -173,7 +193,12 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     }
 
     setState(() => _busy = true);
-    await widget.store.saveClass(draft);
+    try {
+      await widget.store.saveClass(draft);
+    } on ScheduleSaveException {
+      _showSaveError('Could not save the class. Try again.');
+      return;
+    }
     if (!mounted) return;
     Navigator.of(context).pop(true);
   }
@@ -182,8 +207,16 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     final existing = widget.existing;
     if (_busy || existing == null) return;
     final messenger = ScaffoldMessenger.of(context);
+    // The Undo button outlives this sheet, so it can't use its state.
+    final store = widget.store;
     setState(() => _busy = true);
-    final removed = await widget.store.removeClass(existing.id);
+    final ClassBlock? removed;
+    try {
+      removed = await store.removeClass(existing.id);
+    } on ScheduleSaveException {
+      _showSaveError('Could not delete the class. Try again.');
+      return;
+    }
     if (!mounted) return;
     Navigator.of(context).pop(true);
     if (removed == null) return;
@@ -194,12 +227,19 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
           content: Text('${removed.name} removed'),
           action: SnackBarAction(
             label: 'Undo',
-            onPressed: () {
-              widget.store.restoreClass(removed);
-            },
+            onPressed: () => _undoDelete(store, messenger, removed!),
           ),
         ),
       );
+  }
+
+  void _showSaveError(String message) {
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _nameError = null;
+      _formError = message;
+    });
   }
 
   @override

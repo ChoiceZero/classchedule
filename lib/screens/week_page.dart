@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/class_block.dart';
@@ -7,7 +9,7 @@ import '../store/schedule_store.dart';
 import '../util/format.dart';
 import '../widgets/class_card.dart';
 
-class WeekPage extends StatelessWidget {
+class WeekPage extends StatefulWidget {
   const WeekPage({
     super.key,
     required this.store,
@@ -22,12 +24,52 @@ class WeekPage extends StatelessWidget {
   final ValueChanged<ClassBlock> onEditClass;
 
   @override
+  State<WeekPage> createState() => _WeekPageState();
+}
+
+class _WeekPageState extends State<WeekPage> {
+  Timer? _nextMinute;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    _waitForNextMinute();
+  }
+
+  @override
+  void dispose() {
+    _nextMinute?.cancel();
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Class times are whole minutes, so today and the current class only change
+  /// when a minute does.
+  void _waitForNextMinute() {
+    _nextMinute?.cancel();
+    final now = widget.clock();
+    _nextMinute = Timer(
+      Duration(seconds: 60 - now.second) -
+          Duration(milliseconds: now.millisecond),
+      _refresh,
+    );
+  }
+
+  void _refresh() {
+    if (!mounted) return;
+    setState(() {});
+    _waitForNextMinute();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: store,
+      listenable: widget.store,
       builder: (context, _) {
-        final now = clock();
-        final classes = store.classes;
+        final now = widget.clock();
+        final classes = widget.store.classes;
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 148),
           child: Column(
@@ -49,7 +91,7 @@ class WeekPage extends StatelessWidget {
               const SizedBox(height: 18),
               if (classes.isEmpty)
                 _EmptyWeek(
-                  onAdd: onAddClass,
+                  onAdd: widget.onAddClass,
                   onLoadSample: () => _loadSample(context),
                 )
               else ...[
@@ -61,7 +103,7 @@ class WeekPage extends StatelessWidget {
                     now: now,
                     weekStart: startOfWeek(now),
                     blocks: classesOnDay(classes, day),
-                    onEdit: onEditClass,
+                    onEdit: widget.onEditClass,
                   ),
               ],
             ],
@@ -72,7 +114,7 @@ class WeekPage extends StatelessWidget {
   }
 
   Future<void> _showOptions(BuildContext context) async {
-    final hasClasses = store.classes.isNotEmpty;
+    final hasClasses = widget.store.classes.isNotEmpty;
     await showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
@@ -141,7 +183,7 @@ class WeekPage extends StatelessWidget {
   }
 
   Future<void> _loadSample(BuildContext context) async {
-    final count = store.classes.length;
+    final count = widget.store.classes.length;
     if (count > 0) {
       final confirmed = await _confirm(
         context,
@@ -151,17 +193,13 @@ class WeekPage extends StatelessWidget {
             'with 26 example classes.',
         confirmLabel: 'Load sample',
       );
-      if (!confirmed || !context.mounted) return;
+      if (!confirmed) return;
     }
-    await store.replaceAll(sampleWeek);
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Sample week loaded')));
+    if (context.mounted) await loadSampleWeek(context, widget.store);
   }
 
   Future<void> _clearAll(BuildContext context) async {
-    final count = store.classes.length;
+    final count = widget.store.classes.length;
     if (count == 0) return;
     final confirmed = await _confirm(
       context,
@@ -173,12 +211,41 @@ class WeekPage extends StatelessWidget {
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
-    await store.clearAll();
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Week cleared')));
+    await _saveAndTell(
+      context,
+      widget.store.clearAll,
+      done: 'Week cleared',
+      failed: 'Could not clear the week. Try again.',
+    );
   }
+}
+
+/// Replaces the timetable with the sample week and says how it went.
+Future<void> loadSampleWeek(BuildContext context, ScheduleStore store) {
+  return _saveAndTell(
+    context,
+    () => store.replaceAll(sampleWeek),
+    done: 'Sample week loaded',
+    failed: 'Could not load the sample week. Try again.',
+  );
+}
+
+Future<void> _saveAndTell(
+  BuildContext context,
+  Future<void> Function() save, {
+  required String done,
+  required String failed,
+}) async {
+  var message = done;
+  try {
+    await save();
+  } on ScheduleSaveException {
+    message = failed;
+  }
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
 }
 
 Future<bool> _confirm(

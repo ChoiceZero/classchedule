@@ -43,12 +43,14 @@ class _HomeShellState extends State<HomeShell> {
   void _selectTab(int index) {
     if (index == _tab) return;
     setState(() => _tab = index);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    // animateToPage asserts that its duration is above zero.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pageController.jumpToPage(index);
+      return;
+    }
     _pageController.animateToPage(
       index,
-      duration: reduceMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 340),
+      duration: const Duration(milliseconds: 340),
       curve: Curves.easeOutCubic,
     );
   }

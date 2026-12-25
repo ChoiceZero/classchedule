@@ -100,11 +100,24 @@ class _NavPill extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final fg = selected ? scheme.onPrimary : scheme.onSurfaceVariant;
+    final label = selected
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(width: 8),
+              Text(
+                destination.label,
+                style: textTheme.labelLargeEmphasized?.copyWith(color: fg),
+              ),
+            ],
+          )
+        : const SizedBox.shrink();
     return Semantics(
       button: true,
       selected: selected,
       label: destination.label,
       excludeSemantics: true,
+      onTap: onTap,
       child: AnimatedContainer(
         duration: duration,
         curve: Curves.easeOutCubic,
@@ -144,25 +157,16 @@ class _NavPill extends StatelessWidget {
                     color: fg,
                   ),
                 ),
-                AnimatedSize(
-                  duration: duration,
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment.centerLeft,
-                  child: selected
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const SizedBox(width: 8),
-                            Text(
-                              destination.label,
-                              style: textTheme.labelLargeEmphasized?.copyWith(
-                                color: fg,
-                              ),
-                            ),
-                          ],
-                        )
-                      : const SizedBox.shrink(),
-                ),
+                // AnimatedSize asserts while laying out when its duration is zero.
+                if (duration > Duration.zero)
+                  AnimatedSize(
+                    duration: duration,
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.centerLeft,
+                    child: label,
+                  )
+                else
+                  label,
               ],
             ),
           ),

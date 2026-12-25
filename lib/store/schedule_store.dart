@@ -7,7 +7,18 @@ import '../models/class_block.dart';
 import '../models/sample_data.dart';
 import '../models/schedule.dart';
 
+/// Thrown when the timetable could not be written. The change that needed the
+/// write has been undone, so the timetable on screen matches the saved one.
+class ScheduleSaveException implements Exception {
+  const ScheduleSaveException();
+
+  @override
+  String toString() => 'The timetable could not be saved.';
+}
+
 /// Owns the weekly timetable and keeps it in local preferences.
+///
+/// Every change throws a [ScheduleSaveException] when it can't be saved.
 class ScheduleStore extends ChangeNotifier {
   ScheduleStore(this._prefs);
 
@@ -26,7 +37,8 @@ class ScheduleStore extends ChangeNotifier {
     final raw = _prefs.getString(storageKey);
     if (raw == null) {
       _classes = List.of(sampleWeek);
-      await _persist();
+      // Without a saved copy the next launch only seeds the sample again.
+      await _write(_classes);
       return;
     }
     _classes = _decode(raw);
@@ -52,9 +64,7 @@ class ScheduleStore extends ChangeNotifier {
     } else {
       next.add(block);
     }
-    _classes = next;
-    notifyListeners();
-    await _persist();
+    await _commit(next);
   }
 
   Future<ClassBlock?> removeClass(String id) async {
@@ -62,30 +72,47 @@ class ScheduleStore extends ChangeNotifier {
     if (index < 0) return null;
     final removed = _classes[index];
     final next = List<ClassBlock>.of(_classes)..removeAt(index);
-    _classes = next;
-    notifyListeners();
-    await _persist();
+    await _commit(next);
     return removed;
   }
 
-  Future<void> restoreClass(ClassBlock block) async {
-    if (_classes.any((item) => item.id == block.id)) return;
-    _classes = [..._classes, block];
-    notifyListeners();
-    await _persist();
+  /// Puts a removed class back. Returns the class that has taken its slot
+  /// since, in which case nothing changes, or null once it is restored.
+  Future<ClassBlock?> restoreClass(ClassBlock block) async {
+    if (_classes.any((item) => item.id == block.id)) return null;
+    final conflict = overlapFor(block);
+    if (conflict != null) return conflict;
+    await _commit([..._classes, block]);
+    return null;
   }
 
   Future<void> replaceAll(Iterable<ClassBlock> blocks) async {
-    _classes = List<ClassBlock>.of(blocks);
-    notifyListeners();
-    await _persist();
+    await _commit(List<ClassBlock>.of(blocks));
   }
 
   Future<void> clearAll() => replaceAll(const []);
 
-  Future<void> _persist() {
-    final encoded = jsonEncode([for (final block in _classes) block.toJson()]);
-    return _prefs.setString(storageKey, encoded);
+  /// Shows [next] at once and saves it. If the write fails, the timetable goes
+  /// back to what it was, unless a newer change has replaced it meanwhile.
+  Future<void> _commit(List<ClassBlock> next) async {
+    final previous = _classes;
+    _classes = next;
+    notifyListeners();
+    if (await _write(next)) return;
+    if (identical(_classes, next)) {
+      _classes = previous;
+      notifyListeners();
+    }
+    throw const ScheduleSaveException();
+  }
+
+  Future<bool> _write(List<ClassBlock> classes) async {
+    final encoded = jsonEncode([for (final block in classes) block.toJson()]);
+    try {
+      return await _prefs.setString(storageKey, encoded);
+    } on Exception {
+      return false;
+    }
   }
 
   static List<ClassBlock> _decode(String raw) {

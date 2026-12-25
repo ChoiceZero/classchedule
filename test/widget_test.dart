@@ -19,6 +19,24 @@ Future<ScheduleStore> makeStore({String? raw}) async {
   return store;
 }
 
+/// Preferences whose writes fail while [failing] is set.
+class FlakyPrefs implements SharedPreferences {
+  final Map<String, String> saved = {};
+  bool failing = false;
+
+  @override
+  String? getString(String key) => saved[key];
+
+  @override
+  Future<bool> setString(String key, String value) async {
+    if (!failing) saved[key] = value;
+    return !failing;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 String encoded(List<ClassBlock> blocks) =>
     jsonEncode([for (final block in blocks) block.toJson()]);
 
@@ -144,6 +162,95 @@ void main() {
     expect(store.classes.length, sampleWeek.length);
     final math = store.byId('sample-mon-math')!;
     expect(math.day, DateTime.monday);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('week overview moves on by itself', (tester) async {
+    final store = await makeStore();
+    var now = DateTime(2026, 12, 24, 23, 59, 30);
+    await tester.pumpWidget(ClasscheduleApp(store: store, clock: () => now));
+    await tester.pump();
+    Finder today(String date) => find.descendant(
+      of: find.ancestor(of: find.text('Today'), matching: find.byType(Row)),
+      matching: find.text(date),
+    );
+    expect(today('Dec 24'), findsOneWidget);
+
+    now = DateTime(2026, 12, 25);
+    await tester.pump(const Duration(seconds: 30));
+    expect(today('Dec 25'), findsOneWidget);
+
+    // A phone that slept for days refreshes as soon as the app is back.
+    now = DateTime(2026, 12, 28, 9);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(find.text('Dec 28 – Jan 3'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('tabs switch with animations turned off', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final store = await makeStore();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        clock: () => DateTime(2026, 12, 24, 10, 20),
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.play_circle_rounded));
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Right now'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('screen readers can open a class', (tester) async {
+    final handle = tester.ensureSemantics();
+    final store = await makeStore();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        clock: () => DateTime(2026, 12, 24, 10, 20),
+      ),
+    );
+    await tester.pump();
+    tester.semantics.tap(find.semantics.byLabel(RegExp('Mathematics')).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit class'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    handle.dispose();
+  });
+
+  testWidgets('a failed save keeps the timetable and says so', (tester) async {
+    final prefs = FlakyPrefs();
+    final store = ScheduleStore(prefs);
+    await store.load();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        clock: () => DateTime(2026, 12, 24, 10, 20),
+      ),
+    );
+    await tester.pump();
+    prefs.failing = true;
+
+    await tester.tap(find.byType(ClassCard).first);
+    await tester.pumpAndSettle();
+    final delete = find.byTooltip('Delete class');
+    await tester.ensureVisible(delete);
+    await tester.pumpAndSettle();
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    expect(find.text('Could not delete the class. Try again.'), findsOneWidget);
+    expect(store.classes.length, sampleWeek.length);
 
     await tester.pumpWidget(const SizedBox());
   });
