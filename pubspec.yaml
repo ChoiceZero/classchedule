@@ -35,6 +35,7 @@ flutter_launcher_icons:
   android: true
   ios: false
   image_path: "assets/icon.png"
-  adaptive_icon_background: "#0D9488"
+  adaptive_icon_background: "#064E47"
   adaptive_icon_foreground: "assets/icon_foreground.png"
+  adaptive_icon_monochrome: "assets/icon_foreground.png"
   min_sdk_android: 21

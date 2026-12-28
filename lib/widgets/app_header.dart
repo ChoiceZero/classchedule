@@ -16,18 +16,12 @@ class AppHeader extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Row(
       children: [
-        Container(
+        Image.asset(
+          'assets/icon.png',
           width: 40,
           height: 40,
-          decoration: ShapeDecoration(
-            color: scheme.primary,
-            shape: MaterialShapeBorder(shape: MaterialShapes.cookie9Sided),
-          ),
-          child: Icon(
-            Icons.calendar_view_week_rounded,
-            color: scheme.onPrimary,
-            size: 22,
-          ),
+          // The file is far larger than this.
+          cacheWidth: (40 * MediaQuery.devicePixelRatioOf(context)).round(),
         ),
         const SizedBox(width: 10),
         Expanded(
