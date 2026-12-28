@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/class_block.dart';
-import '../models/sample_data.dart';
 import '../models/schedule.dart';
 import '../store/schedule_store.dart';
 import '../theme/subject_style.dart';
 import '../util/format.dart';
 import '../widgets/class_card.dart';
 import '../widgets/wavy_progress.dart';
+import 'week_page.dart';
 
 class NowPage extends StatefulWidget {
   const NowPage({
@@ -44,14 +44,6 @@ class _NowPageState extends State<NowPage> {
   void dispose() {
     _ticker?.cancel();
     super.dispose();
-  }
-
-  Future<void> _loadSample() async {
-    await widget.store.replaceAll(sampleWeek);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Sample week loaded')));
   }
 
   @override
@@ -125,7 +117,10 @@ class _NowPageState extends State<NowPage> {
               ),
               const SizedBox(height: 20),
               if (!status.hasClasses)
-                _EmptyHero(onAdd: widget.onAddClass, onLoadSample: _loadSample)
+                _EmptyHero(
+                  onAdd: widget.onAddClass,
+                  onLoadSample: () => loadSampleWeek(context, widget.store),
+                )
               else ...[
                 if (status.inClass)
                   _ActiveClassHero(status: status)

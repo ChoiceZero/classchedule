@@ -27,9 +27,11 @@ class ScheduleStatus {
 
     double progress;
     if (current != null) {
-      final totalMs = current.durationMinutes * Duration.millisecondsPerMinute;
-      final elapsedMs = now.difference(currentStart!).inMilliseconds;
-      progress = (elapsedMs / totalMs).clamp(0.0, 1.0);
+      // The real interval, which a clock change can make longer or shorter
+      // than the class's length on the timetable.
+      final totalMs = currentEnd!.difference(currentStart!).inMilliseconds;
+      final elapsedMs = now.difference(currentStart).inMilliseconds;
+      progress = totalMs <= 0 ? 0 : (elapsedMs / totalMs).clamp(0.0, 1.0);
     } else if (upcoming != null && list.isNotEmpty) {
       final previousEnd = _previousEnd(list, now);
       final totalMs = upcoming.start.difference(previousEnd).inMilliseconds;

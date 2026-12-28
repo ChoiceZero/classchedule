@@ -36,6 +36,7 @@ class ClassCard extends StatelessWidget {
               ? ', $badge'
               : ''}',
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: style.soft,
         clipBehavior: Clip.antiAlias,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:classchedule/app.dart';
@@ -17,6 +18,28 @@ Future<ScheduleStore> makeStore({String? raw}) async {
   final store = ScheduleStore(prefs);
   await store.load();
   return store;
+}
+
+/// Preferences whose writes fail while [failing] is set.
+class FlakyPrefs implements SharedPreferences {
+  final Map<String, String> saved = {};
+  bool failing = false;
+
+  /// While set, writes wait for it.
+  Completer<void>? gate;
+
+  @override
+  String? getString(String key) => saved[key];
+
+  @override
+  Future<bool> setString(String key, String value) async {
+    await gate?.future;
+    if (!failing) saved[key] = value;
+    return !failing;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 String encoded(List<ClassBlock> blocks) =>
@@ -144,6 +167,198 @@ void main() {
     expect(store.classes.length, sampleWeek.length);
     final math = store.byId('sample-mon-math')!;
     expect(math.day, DateTime.monday);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('week overview moves on by itself', (tester) async {
+    final store = await makeStore();
+    var now = DateTime(2026, 12, 24, 23, 59, 30);
+    await tester.pumpWidget(ClasscheduleApp(store: store, clock: () => now));
+    await tester.pump();
+    Finder today(String date) => find.descendant(
+      of: find.ancestor(of: find.text('Today'), matching: find.byType(Row)),
+      matching: find.text(date),
+    );
+    expect(today('Dec 24'), findsOneWidget);
+
+    now = DateTime(2026, 12, 25);
+    await tester.pump(const Duration(seconds: 30));
+    expect(today('Dec 25'), findsOneWidget);
+
+    // A phone that slept for days refreshes as soon as the app is back.
+    now = DateTime(2026, 12, 28, 9);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(find.text('Dec 28 – Jan 3'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('tabs switch with animations turned off', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final store = await makeStore();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        clock: () => DateTime(2026, 12, 24, 10, 20),
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.play_circle_rounded));
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Right now'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('screen readers can open a class', (tester) async {
+    final handle = tester.ensureSemantics();
+    final store = await makeStore();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        clock: () => DateTime(2026, 12, 24, 10, 20),
+      ),
+    );
+    await tester.pump();
+    tester.semantics.tap(find.semantics.byLabel(RegExp('Mathematics')).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit class'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    handle.dispose();
+  });
+
+  testWidgets('a failed save keeps the timetable and says so', (tester) async {
+    final prefs = FlakyPrefs();
+    final store = ScheduleStore(prefs);
+    await store.load();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        clock: () => DateTime(2026, 12, 24, 10, 20),
+      ),
+    );
+    await tester.pump();
+    prefs.failing = true;
+
+    await tester.tap(find.byType(ClassCard).first);
+    await tester.pumpAndSettle();
+    final delete = find.byTooltip('Delete class');
+    await tester.ensureVisible(delete);
+    await tester.pumpAndSettle();
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    expect(find.text('Could not delete the class. Try again.'), findsOneWidget);
+    expect(store.classes.length, sampleWeek.length);
+
+    // A failed Undo can be tried again.
+    prefs.failing = false;
+    await tester.ensureVisible(delete);
+    await tester.pumpAndSettle();
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    expect(store.classes.length, sampleWeek.length - 1);
+    prefs.failing = true;
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(store.classes.length, sampleWeek.length - 1);
+    prefs.failing = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(store.classes.length, sampleWeek.length);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('a change made during one that fails keeps the saved classes', () async {
+    final prefs = FlakyPrefs();
+    final store = ScheduleStore(prefs);
+    await store.load();
+    final art = ClassBlock(
+      id: 'art',
+      name: 'Art',
+      day: DateTime.sunday,
+      startMinute: 600,
+      durationMinutes: 50,
+    );
+    prefs.failing = true;
+    final both = [store.clearAll(), store.saveClass(art)];
+    for (final change in both) {
+      await expectLater(change, throwsA(isA<ScheduleSaveException>()));
+    }
+    expect(store.classes.length, sampleWeek.length);
+
+    prefs.failing = false;
+    await store.saveClass(art);
+    expect(store.classes.length, sampleWeek.length + 1);
+
+    // A clear that fails keeps its classes, so their slots stay taken.
+    final taken = store.classes.first;
+    final late = taken.toJson()..['id'] = 'late';
+    prefs.failing = true;
+    final clearing = store.clearAll();
+    final failed = expectLater(clearing, throwsA(isA<ScheduleSaveException>()));
+    final saving = store.saveClass(ClassBlock.tryParse(late)!);
+    await failed;
+    prefs.failing = false;
+    expect((await saving)?.id, taken.id);
+    expect(store.classes.length, sampleWeek.length + 1);
+  });
+
+  test('an Undo queued behind a clear stays out of the cleared week', () async {
+    final prefs = FlakyPrefs();
+    final store = ScheduleStore(prefs);
+    await store.load();
+    final removed = await store.removeClass(store.classes.first.id);
+
+    prefs.gate = Completer();
+    final clearing = store.clearAll();
+    final restoring = store.restoreClass(removed!);
+    await Future<void>.delayed(Duration.zero);
+    // Nothing shows as cleared until it is saved.
+    expect(store.classes.length, sampleWeek.length - 1);
+    prefs.gate!.complete();
+
+    await clearing;
+    expect(await restoring, isNull);
+    expect(store.classes, isEmpty);
+  });
+
+  testWidgets('closing the editor while it deletes still offers Undo', (
+    tester,
+  ) async {
+    final prefs = FlakyPrefs();
+    final store = ScheduleStore(prefs);
+    await store.load();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        clock: () => DateTime(2026, 12, 24, 10, 20),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byType(ClassCard).first);
+    await tester.pumpAndSettle();
+    final delete = find.byTooltip('Delete class');
+    await tester.ensureVisible(delete);
+    await tester.pumpAndSettle();
+    prefs.gate = Completer();
+    await tester.tap(delete);
+    Navigator.of(tester.element(find.text('Edit class'))).pop();
+    // Finish while the sheet is still sliding out.
+    await tester.pump();
+    prefs.gate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Week overview'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });

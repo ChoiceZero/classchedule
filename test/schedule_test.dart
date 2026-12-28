@@ -56,6 +56,17 @@ void main() {
       expect(status.progress, closeTo(20 / 50, 0.0001));
     });
 
+    test('progress ends at 1 when the clocks change during a class', () {
+      // Only differs from a plain class where summer time starts this night,
+      // for example with TZ=Europe/Madrid.
+      final night = [block(day: DateTime.sunday, start: 60, duration: 180)];
+      final start = DateTime(2027, 3, 28, 1);
+      final end = DateTime(2027, 3, 28, 4);
+      final half = start.add(end.difference(start) ~/ 2);
+      final status = ScheduleStatus.at(night, half);
+      expect(status.progress, closeTo(0.5, 0.0001));
+    });
+
     test('rest between classes measures the gap and counts down to next', () {
       final status = ScheduleStatus.at(monday, mon(8, 55));
       expect(status.inClass, isFalse);
@@ -311,6 +322,21 @@ void main() {
         expect(reloaded.classes, isEmpty);
       },
     );
+
+    test('a class cannot come back into a slot that was taken', () async {
+      SharedPreferences.setMockInitialValues({ScheduleStore.storageKey: '[]'});
+      final store = ScheduleStore(await SharedPreferences.getInstance());
+      await store.load();
+      await store.saveClass(block(id: 'old'));
+      final removed = await store.removeClass('old');
+      await store.saveClass(block(id: 'new', name: 'Art'));
+
+      expect((await store.restoreClass(removed!))?.id, 'new');
+      expect(store.classes.single.id, 'new');
+      await store.removeClass('new');
+      expect(await store.restoreClass(removed), isNull);
+      expect(store.classes.single.id, 'old');
+    });
 
     test('corrupt json loads empty without throwing', () async {
       SharedPreferences.setMockInitialValues({
