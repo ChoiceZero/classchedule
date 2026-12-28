@@ -58,6 +58,9 @@ class SettingsStore extends ChangeNotifier {
   Future<void> setCloudBackup(bool on) =>
       _write(cloudBackupKey, on ? 'on' : 'off');
 
+  /// Shows the defaults again after [ScheduleStore.eraseAll].
+  void erased() => notifyListeners();
+
   Future<void> _write(String key, String value) async {
     final write = _prefs.setString(key, value);
     notifyListeners();

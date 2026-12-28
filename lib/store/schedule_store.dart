@@ -134,6 +134,27 @@ class ScheduleStore extends ChangeNotifier {
 
   Future<void> clearAll() => replaceAll(const []);
 
+  /// Adds [blocks] as new classes. Returns how many were left out because
+  /// their time is taken.
+  Future<int> addAll(List<ClassBlock> blocks) => _inTurn(() async {
+    final next = List<ClassBlock>.of(_classes);
+    for (final block in blocks) {
+      final added = block.copyWith(id: newClassId());
+      if (overlappingClass(next, added) == null) next.add(added);
+    }
+    final skipped = _classes.length + blocks.length - next.length;
+    if (skipped < blocks.length) await _commit(next);
+    return skipped;
+  });
+
+  /// Deletes everything the app has saved, the settings too.
+  Future<void> eraseAll() => _inTurn(() async {
+    if (!await _prefs.clear()) throw const ScheduleSaveException();
+    _classes = const [];
+    _removed.clear();
+    notifyListeners();
+  });
+
   /// Runs [change] once the changes before it are saved or have failed.
   Future<T> _inTurn<T>(Future<T> Function() change) {
     final result = _lastChange.then((_) => change());

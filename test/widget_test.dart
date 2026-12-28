@@ -44,6 +44,12 @@ class FlakyPrefs implements SharedPreferences {
   }
 
   @override
+  Future<bool> clear() async {
+    if (!failing) saved.clear();
+    return !failing;
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -800,6 +806,85 @@ void main() {
     // The exact key and value that BackupAgent.kt reads.
     expect(prefs.getString('classchedule.cloudBackup'), 'off');
     expect(find.textContaining('stays out of the cloud'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Export, delete all data, import', (tester) async {
+    String? file;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('classchedule/device'),
+      (call) async {
+        if (call.method == 'openFile') return file;
+        file = (call.arguments as Map)['text'] as String;
+        return true;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('classchedule/device'),
+        null,
+      ),
+    );
+    final prefs = FlakyPrefs();
+    final store = ScheduleStore(prefs);
+    await store.load();
+    final settings = SettingsStore(prefs);
+    await settings.setPalette(AppPalette.rose);
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        settings: settings,
+        clock: () => DateTime(2026, 12, 24, 16, 20),
+      ),
+    );
+    await tester.pump();
+
+    await openFromSettings(tester, 'Delete all data');
+    await tester.tap(find.widgetWithText(TextButton, 'Export timetable'));
+    await tester.pumpAndSettle();
+    expect(file, isNotNull);
+    prefs.failing = true;
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Could not delete'), findsOneWidget);
+    expect(store.classes, sampleWeek);
+
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    prefs.failing = false;
+    await tester.tap(find.text('Delete all data'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(prefs.saved, isEmpty);
+    expect(store.classes, isEmpty);
+    expect(settings.palette, AppPalette.teal);
+
+    // Into an empty week there is nothing to ask.
+    await openFromSettings(tester, 'Import timetable');
+    expect(store.classes, sampleWeek);
+
+    // Every class is already there.
+    await tester.tap(find.text('Import timetable'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(store.classes, sampleWeek);
+    expect(find.textContaining('Skipped'), findsOneWidget);
+
+    await store.removeClass(sampleWeek.first);
+    await tester.tap(find.text('Import timetable'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(store.classes, hasLength(sampleWeek.length));
+
+    file = 'not a timetable';
+    await tester.tap(find.text('Import timetable'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('not a Classchedule file'), findsOneWidget);
+    expect(store.classes, hasLength(sampleWeek.length));
 
     await tester.pumpWidget(const SizedBox());
   });

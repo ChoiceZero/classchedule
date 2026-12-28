@@ -30,3 +30,17 @@ class DeviceInfo {
 /// Opens [url] in the browser. False if the phone has none.
 Future<bool> openUrl(String url) async =>
     await _channel.invokeMethod<bool>('open', url) ?? false;
+
+/// Lets the user save [text] as a file. False if they cancel. Throws a
+/// [PlatformException] if the file can't be written.
+Future<bool> saveFile(String name, String text) async =>
+    await _channel.invokeMethod<bool>('saveFile', {
+      'name': name,
+      'text': text,
+    }) ??
+    false;
+
+/// The text of a file the user picks, or null if they cancel. Throws a
+/// [PlatformException] if it can't be read, with the code `size` if it is over
+/// 1 MB.
+Future<String?> openFile() => _channel.invokeMethod<String>('openFile');

@@ -381,5 +381,65 @@
   "data": "Your data",
   "cloudBackup": "Cloud backup",
   "cloudBackupOn": "Android can copy your timetable and settings to your Google account, so a new phone gets them back.",
-  "cloudBackupOff": "Your timetable stays out of the cloud. Android replaces an older copy at its next backup."
+  "cloudBackupOff": "Your timetable stays out of the cloud. Android replaces an older copy at its next backup.",
+  "exportData": "Export timetable",
+  "exportHint": "Save your classes to a file.",
+  "exportDone": "Timetable exported",
+  "exportFailed": "Could not write the file. Try another folder.",
+  "importData": "Import timetable",
+  "importHint": "Load classes from an exported file.",
+  "importTitle": "Import this timetable?",
+  "importMessage": "The file has {classes}, and your week has {mine}. “{add}” keeps yours and skips classes whose time is taken. “{replace}” removes yours.",
+  "@importMessage": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      },
+      "add": {
+        "type": "String"
+      },
+      "replace": {
+        "type": "String"
+      }
+    }
+  },
+  "importAdd": "Add",
+  "importReplace": "Replace",
+  "importDone": "Timetable imported",
+  "importSkipped": "Imported. Skipped because their time is taken: {classes}.",
+  "@importSkipped": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  },
+  "importWrongFile": "This is not a Classchedule file. Nothing was changed.",
+  "importNewer": "This file comes from a newer version of the app. Update the app and try again. Nothing was changed.",
+  "importDamaged": "This file is damaged. Nothing was changed.",
+  "importFailed": "Could not import the timetable. Nothing was changed. Try again.",
+  "erase": "Delete all data",
+  "eraseHint": "Your classes and settings on this phone.",
+  "eraseTitle": "Delete all data?",
+  "eraseMessage": "This deletes your classes and settings from this phone. It can’t be undone. Files you exported stay, so export your timetable first if you may need it again.",
+  "eraseConfirm": "Delete",
+  "eraseFailed": "Could not delete everything. Try again.",
+  "helpDataQ": "Where is my timetable stored?",
+  "helpDataA": "On this phone. With “{backup}” on, Android also keeps a copy in your Google account. To move it yourself, use “{export}” and “{import}” in the settings.",
+  "@helpDataA": {
+    "placeholders": {
+      "backup": {
+        "type": "String"
+      },
+      "export": {
+        "type": "String"
+      },
+      "import": {
+        "type": "String"
+      }
+    }
+  }
 }

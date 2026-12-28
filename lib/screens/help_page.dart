@@ -26,6 +26,14 @@ class HelpPage extends StatelessWidget {
                 (l10n.helpUndoQ, l10n.helpUndoA(l10n.undo)),
                 (l10n.helpColorsQ, l10n.helpColorsA(l10n.subjectMathematics)),
                 (l10n.helpClockQ, l10n.helpClockA),
+                (
+                  l10n.helpDataQ,
+                  l10n.helpDataA(
+                    l10n.cloudBackup,
+                    l10n.exportData,
+                    l10n.importData,
+                  ),
+                ),
               ])
                 ExpansionTile(
                   title: Text(question),

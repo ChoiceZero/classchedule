@@ -5,6 +5,7 @@ import '../l10n/l10n.dart';
 import '../store/schedule_store.dart';
 import '../store/settings_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/data_tiles.dart';
 import '../widgets/failure_dialog.dart';
 import '../widgets/link_tile.dart';
 import '../widgets/settings_group.dart';
@@ -42,7 +43,12 @@ class SettingsPage extends StatelessWidget {
               ),
               SettingsGroup(
                 title: l10n.data,
-                children: [CloudBackupTile(settings: settings)],
+                children: [
+                  CloudBackupTile(settings: settings),
+                  ExportTile(store: store),
+                  ImportTile(store: store),
+                  EraseTile(store: store, settings: settings),
+                ],
               ),
               SettingsGroup(
                 title: appName,
