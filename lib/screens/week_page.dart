@@ -92,7 +92,7 @@ class _WeekPageState extends State<WeekPage> {
               if (classes.isEmpty)
                 _EmptyWeek(
                   onAdd: widget.onAddClass,
-                  onLoadSample: () => _loadSample(context),
+                  onLoadSample: () => loadSampleWeek(context, widget.store),
                 )
               else ...[
                 _WeekSummary(classes: classes, today: now.weekday),
@@ -156,7 +156,7 @@ class _WeekPageState extends State<WeekPage> {
                   subtitle: 'Fill the week with 26 example classes.',
                   onTap: () {
                     Navigator.of(sheetContext).pop();
-                    _loadSample(context);
+                    loadSampleWeek(context, widget.store);
                   },
                 ),
                 const SizedBox(height: 8),
@@ -182,22 +182,6 @@ class _WeekPageState extends State<WeekPage> {
     );
   }
 
-  Future<void> _loadSample(BuildContext context) async {
-    final count = widget.store.classes.length;
-    if (count > 0) {
-      final confirmed = await _confirm(
-        context,
-        title: 'Load sample week?',
-        message:
-            'This replaces your $count ${count == 1 ? 'class' : 'classes'} '
-            'with 26 example classes.',
-        confirmLabel: 'Load sample',
-      );
-      if (!confirmed) return;
-    }
-    if (context.mounted) await loadSampleWeek(context, widget.store);
-  }
-
   Future<void> _clearAll(BuildContext context) async {
     final count = widget.store.classes.length;
     if (count == 0) return;
@@ -220,9 +204,24 @@ class _WeekPageState extends State<WeekPage> {
   }
 }
 
-/// Replaces the timetable with the sample week and says how it went.
-Future<void> loadSampleWeek(BuildContext context, ScheduleStore store) {
-  return _saveAndTell(
+/// Replaces the timetable with the sample week and says how it went. Asks first
+/// if that removes classes, including one that is still being saved.
+Future<void> loadSampleWeek(BuildContext context, ScheduleStore store) async {
+  await store.settled;
+  if (!context.mounted) return;
+  final count = store.classes.length;
+  if (count > 0) {
+    final confirmed = await _confirm(
+      context,
+      title: 'Load sample week?',
+      message:
+          'This replaces your $count ${count == 1 ? 'class' : 'classes'} '
+          'with 26 example classes.',
+      confirmLabel: 'Load sample',
+    );
+    if (!confirmed || !context.mounted) return;
+  }
+  await _saveAndTell(
     context,
     () => store.replaceAll(sampleWeek),
     done: 'Sample week loaded',
@@ -236,15 +235,17 @@ Future<void> _saveAndTell(
   required String done,
   required String failed,
 }) async {
+  // The page may be gone by the time the save ends, but not its messenger.
+  final messenger = ScaffoldMessenger.of(context);
   var message = done;
   try {
     await save();
   } on ScheduleSaveException {
     message = failed;
   }
-  if (!context.mounted) return;
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
+  if (!messenger.mounted) return;
+  messenger
+    ..clearSnackBars()
     ..showSnackBar(SnackBar(content: Text(message)));
 }
 

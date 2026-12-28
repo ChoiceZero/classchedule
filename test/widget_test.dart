@@ -315,19 +315,104 @@ void main() {
     final prefs = FlakyPrefs();
     final store = ScheduleStore(prefs);
     await store.load();
-    final removed = await store.removeClass(store.classes.first.id);
+    final removed = store.classes.first;
+    await store.removeClass(removed);
 
     prefs.gate = Completer();
     final clearing = store.clearAll();
-    final restoring = store.restoreClass(removed!);
+    final restoring = expectLater(
+      store.restoreClass(removed),
+      throwsA(isA<ClassChangedException>()),
+    );
     await Future<void>.delayed(Duration.zero);
     // Nothing shows as cleared until it is saved.
     expect(store.classes.length, sampleWeek.length - 1);
     prefs.gate!.complete();
 
     await clearing;
-    expect(await restoring, isNull);
+    await restoring;
     expect(store.classes, isEmpty);
+    // Nor does an Undo tapped later.
+    await expectLater(
+      store.restoreClass(removed),
+      throwsA(isA<ClassChangedException>()),
+    );
+  });
+
+  test('an editor from a replaced week changes nothing', () async {
+    final store = await makeStore();
+    final stock = store.classes.first;
+    final mine = stock.copyWith(name: 'Mine');
+    await store.saveClass(mine, edited: stock);
+    await store.replaceAll(sampleWeek);
+    final stale = throwsA(isA<ClassChangedException>());
+    await expectLater(store.saveClass(mine, edited: mine), stale);
+    await expectLater(store.removeClass(mine), stale);
+    expect(store.classes, sampleWeek);
+
+    await store.clearAll();
+    await expectLater(store.saveClass(stock, edited: stock), stale);
+    expect(store.classes, isEmpty);
+  });
+
+  testWidgets('loading the sample asks about a class still being saved', (
+    tester,
+  ) async {
+    final prefs = FlakyPrefs()..saved[ScheduleStore.storageKey] = '[]';
+    final store = ScheduleStore(prefs);
+    await store.load();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        clock: () => DateTime(2026, 12, 24, 10, 20),
+      ),
+    );
+    await tester.pump();
+    prefs.gate = Completer();
+    final saving = store.saveClass(sampleWeek.first);
+    final load = find.text('Load sample week');
+    await tester.ensureVisible(load);
+    await tester.tap(load);
+    prefs.gate!.complete();
+    await saving;
+    await tester.pumpAndSettle();
+
+    expect(find.text('Load sample week?'), findsOneWidget);
+    expect(store.classes, [sampleWeek.first]);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a save that fails while the editor closes is reported', (
+    tester,
+  ) async {
+    final prefs = FlakyPrefs();
+    final store = ScheduleStore(prefs);
+    await store.load();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        clock: () => DateTime(2026, 12, 24, 10, 20),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byType(ClassCard).first);
+    await tester.pumpAndSettle();
+    final save = find.widgetWithText(FilledButton, 'Save changes');
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    prefs
+      ..failing = true
+      ..gate = Completer();
+    await tester.tap(save);
+    Navigator.of(tester.element(find.text('Edit class'))).pop();
+    await tester.pump();
+    prefs.gate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Could not save the class. Try again.'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('closing the editor while it deletes still offers Undo', (

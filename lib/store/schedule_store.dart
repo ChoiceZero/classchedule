@@ -16,6 +16,15 @@ class ScheduleSaveException implements Exception {
   String toString() => 'The timetable could not be saved.';
 }
 
+/// Thrown when a change is about a class that is no longer in the timetable as
+/// the user saw it, for example because the week was replaced meanwhile.
+class ClassChangedException implements Exception {
+  const ClassChangedException();
+
+  @override
+  String toString() => 'The class has changed since it was opened.';
+}
+
 /// Owns the weekly timetable and keeps it in local preferences.
 ///
 /// Every change throws a [ScheduleSaveException] when it can't be saved.
@@ -27,9 +36,14 @@ class ScheduleStore extends ChangeNotifier {
   final SharedPreferences _prefs;
   List<ClassBlock> _classes = const [];
   Future<void> _lastChange = Future.value();
-  int _replacements = 0;
+
+  /// Classes removed from the current week, which can still come back.
+  final Set<ClassBlock> _removed = {};
 
   List<ClassBlock> get classes => List.unmodifiable(_classes);
+
+  /// Completes once every change made so far is saved or has failed.
+  Future<void> get settled => _lastChange;
 
   bool get isEmpty => _classes.isEmpty;
 
@@ -60,48 +74,56 @@ class ScheduleStore extends ChangeNotifier {
 
   /// Adds [block], or replaces the class with its id. Returns the class that
   /// already takes its time, in which case nothing changes, or null once saved.
-  Future<ClassBlock?> saveClass(ClassBlock block) => _inTurn(() async {
-    final conflict = overlapFor(block);
-    if (conflict != null) return conflict;
-    final index = _classes.indexWhere((item) => item.id == block.id);
-    final next = List<ClassBlock>.of(_classes);
-    if (index >= 0) {
-      next[index] = block;
-    } else {
-      next.add(block);
-    }
-    await _commit(next);
-    return null;
-  });
+  /// Throws a [ClassChangedException] if [edited], the class as the user opened
+  /// it, is not in the timetable any more.
+  Future<ClassBlock?> saveClass(ClassBlock block, {ClassBlock? edited}) =>
+      _inTurn(() async {
+        if (edited != null) _requireUnchanged(edited);
+        final conflict = overlapFor(block);
+        if (conflict != null) return conflict;
+        final index = _classes.indexWhere((item) => item.id == block.id);
+        final next = List<ClassBlock>.of(_classes);
+        if (index >= 0) {
+          next[index] = block;
+        } else {
+          next.add(block);
+        }
+        await _commit(next);
+        return null;
+      });
 
-  Future<ClassBlock?> removeClass(String id) => _inTurn(() async {
-    final index = _classes.indexWhere((item) => item.id == id);
-    if (index < 0) return null;
-    final removed = _classes[index];
-    final next = List<ClassBlock>.of(_classes)..removeAt(index);
-    await _commit(next);
-    return removed;
+  /// Removes [block]. Throws a [ClassChangedException] if it is not in the
+  /// timetable any more.
+  Future<void> removeClass(ClassBlock block) => _inTurn(() async {
+    _requireUnchanged(block);
+    await _commit([
+      for (final item in _classes)
+        if (item != block) item,
+    ]);
+    _removed.add(block);
   });
 
   /// Puts a removed class back. Returns the class that has taken its slot
-  /// since, in which case nothing changes, or null once it is restored. A class
-  /// from a week that is cleared or replaced before its turn stays gone.
-  Future<ClassBlock?> restoreClass(ClassBlock block) {
-    final week = _replacements;
-    return _inTurn(() async {
-      if (week != _replacements || byId(block.id) != null) return null;
-      final conflict = overlapFor(block);
-      if (conflict != null) return conflict;
-      await _commit([..._classes, block]);
-      return null;
-    });
+  /// since, in which case nothing changes, or null once it is restored. Throws
+  /// a [ClassChangedException] if its week was cleared or replaced.
+  Future<ClassBlock?> restoreClass(ClassBlock block) => _inTurn(() async {
+    if (!_removed.contains(block)) throw const ClassChangedException();
+    final conflict = overlapFor(block);
+    if (conflict != null) return conflict;
+    await _commit([..._classes, block]);
+    _removed.remove(block);
+    return null;
+  });
+
+  void _requireUnchanged(ClassBlock block) {
+    if (byId(block.id) != block) throw const ClassChangedException();
   }
 
   Future<void> replaceAll(Iterable<ClassBlock> blocks) {
     final next = List<ClassBlock>.of(blocks);
     return _inTurn(() async {
       await _commit(next);
-      _replacements++;
+      _removed.clear();
     });
   }
 

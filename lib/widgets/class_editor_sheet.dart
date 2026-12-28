@@ -36,6 +36,8 @@ Future<void> _undoDelete(
     if (conflict != null) {
       problem = '${conflict.name} now takes the time of ${removed.name}.';
     }
+  } on ClassChangedException {
+    problem = 'The week was replaced, so ${removed.name} stays removed.';
   } on ScheduleSaveException {
     problem = 'Could not restore ${removed.name}.';
     action = SnackBarAction(
@@ -48,6 +50,9 @@ Future<void> _undoDelete(
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(problem), action: action));
 }
+
+const String _changedMessage =
+    'This class changed or was removed. Close this and check your week.';
 
 class ClassEditorSheet extends StatefulWidget {
   const ClassEditorSheet({
@@ -183,21 +188,23 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     }
 
     final messenger = ScaffoldMessenger.of(context);
+    final range = formatTimeRangeMinutes(
+      context,
+      draft.startMinute,
+      draft.durationMinutes,
+    );
     setState(() => _busy = true);
     final ClassBlock? conflict;
     try {
-      conflict = await widget.store.saveClass(draft);
+      conflict = await widget.store.saveClass(draft, edited: widget.existing);
+    } on ClassChangedException {
+      _showSaveError(messenger, _changedMessage);
+      return;
     } on ScheduleSaveException {
       _showSaveError(messenger, 'Could not save the class. Try again.');
       return;
     }
     if (conflict != null) {
-      if (!mounted) return;
-      final range = formatTimeRangeMinutes(
-        context,
-        draft.startMinute,
-        draft.durationMinutes,
-      );
       _showSaveError(
         messenger,
         'Overlaps ${conflict.name} at $range. '
@@ -215,23 +222,25 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     // The Undo button outlives this sheet, so it can't use its state.
     final store = widget.store;
     setState(() => _busy = true);
-    final ClassBlock? removed;
     try {
-      removed = await store.removeClass(existing.id);
+      await store.removeClass(existing);
+    } on ClassChangedException {
+      _showSaveError(messenger, _changedMessage);
+      return;
     } on ScheduleSaveException {
       _showSaveError(messenger, 'Could not delete the class. Try again.');
       return;
     }
     _close();
-    if (removed == null || !messenger.mounted) return;
+    if (!messenger.mounted) return;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('${removed.name} removed'),
+          content: Text('${existing.name} removed'),
           action: SnackBarAction(
             label: 'Undo',
-            onPressed: () => _undoDelete(store, messenger, removed!),
+            onPressed: () => _undoDelete(store, messenger, existing),
           ),
         ),
       );
@@ -245,14 +254,13 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
   }
 
   void _showSaveError(ScaffoldMessengerState messenger, String message) {
-    if (!mounted) {
-      if (messenger.mounted) {
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(message)));
-      }
-      return;
+    final showing = mounted && ModalRoute.of(context)!.isCurrent;
+    if (!showing && messenger.mounted) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
     }
+    if (!mounted) return;
     setState(() {
       _busy = false;
       _nameError = null;
@@ -369,7 +377,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: _pickTime,
+                      onPressed: _busy ? null : _pickTime,
                       icon: const Icon(Icons.schedule_rounded),
                       label: Text(
                         formatTimeValue(_startMinute, use24Hour: use24),

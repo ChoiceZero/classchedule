@@ -294,11 +294,11 @@ void main() {
       expect(store.classes.length, 2);
       expect(store.byId('c1')?.name, 'Chemistry II');
 
-      final removed = await store.removeClass('c2');
-      expect(removed?.name, 'Art');
+      final removed = store.byId('c2')!;
+      await store.removeClass(removed);
       expect(store.classes.length, 1);
 
-      await store.restoreClass(removed!);
+      await store.restoreClass(removed);
       expect(store.classes.length, 2);
 
       final reloaded = ScheduleStore(prefs);
@@ -328,12 +328,13 @@ void main() {
       final store = ScheduleStore(await SharedPreferences.getInstance());
       await store.load();
       await store.saveClass(block(id: 'old'));
-      final removed = await store.removeClass('old');
+      final removed = store.byId('old')!;
+      await store.removeClass(removed);
       await store.saveClass(block(id: 'new', name: 'Art'));
 
-      expect((await store.restoreClass(removed!))?.id, 'new');
+      expect((await store.restoreClass(removed))?.id, 'new');
       expect(store.classes.single.id, 'new');
-      await store.removeClass('new');
+      await store.removeClass(store.byId('new')!);
       expect(await store.restoreClass(removed), isNull);
       expect(store.classes.single.id, 'old');
     });
