@@ -10,6 +10,7 @@ import '../store/schedule_store.dart';
 import '../util/format.dart';
 import '../widgets/app_header.dart';
 import '../widgets/class_card.dart';
+import '../widgets/data_tiles.dart';
 import '../widgets/failure_dialog.dart';
 
 class WeekPage extends StatefulWidget {
@@ -101,6 +102,8 @@ class _WeekPageState extends State<WeekPage> {
                 ),
               ),
               const SizedBox(height: 18),
+              if (widget.store.damaged != null)
+                DamagedNotice(store: widget.store),
               if (classes.isEmpty)
                 _EmptyWeek(
                   onAdd: widget.onAddClass,

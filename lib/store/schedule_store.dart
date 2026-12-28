@@ -32,6 +32,9 @@ class ScheduleStore extends ChangeNotifier {
 
   static const String storageKey = 'classchedule.classes.v1';
 
+  /// The saved timetable as it was when a part of it could not be read.
+  static const String damagedKey = 'classchedule.damaged';
+
   final SharedPreferences _prefs;
   List<ClassBlock> _classes = const [];
   Future<void> _lastChange = Future.value();
@@ -48,11 +51,34 @@ class ScheduleStore extends ChangeNotifier {
   bool get isNew => _isNew;
   bool _isNew = false;
 
+  /// The saved timetable that could not be read completely, or null.
+  String? get damaged => _damaged;
+  String? _damaged;
+
   Future<void> load() async {
     final raw = _prefs.getString(storageKey);
     _isNew = raw == null;
-    if (raw != null) _classes = _decode(raw);
+    _damaged = _prefs.getString(damagedKey);
+    if (raw == null) return;
+    final (classes, complete) = _decode(raw);
+    _classes = classes;
+    if (complete) return;
+    _damaged = raw;
+    // The next change overwrites the timetable, but not this copy.
+    try {
+      await _prefs.setString(damagedKey, raw);
+    } on Exception {
+      // The original is still saved, so the next launch tries again.
+    }
   }
+
+  /// Forgets [damaged] and keeps the classes that could be read.
+  Future<void> discardDamaged() => _inTurn(() async {
+    await _commit(_classes);
+    if (!await _prefs.remove(damagedKey)) throw const ScheduleSaveException();
+    _damaged = null;
+    notifyListeners();
+  });
 
   ClassBlock? byId(String id) {
     for (final block in _classes) {
@@ -149,6 +175,7 @@ class ScheduleStore extends ChangeNotifier {
     if (!await _prefs.clear()) throw const ScheduleSaveException();
     _classes = const [];
     _isNew = true;
+    _damaged = null;
     _removed.clear();
     notifyListeners();
   });
@@ -178,19 +205,20 @@ class ScheduleStore extends ChangeNotifier {
     }
   }
 
-  static List<ClassBlock> _decode(String raw) {
+  /// The classes in [raw], and whether that is all of them.
+  static (List<ClassBlock>, bool complete) _decode(String raw) {
     try {
       final decoded = jsonDecode(raw);
-      if (decoded is! List) return [];
+      if (decoded is! List) return ([], false);
       final result = <ClassBlock>[];
       final seenIds = <String>{};
       for (final item in decoded) {
         final block = ClassBlock.tryParse(item);
         if (block != null && seenIds.add(block.id)) result.add(block);
       }
-      return result;
+      return (result, result.length == decoded.length);
     } on FormatException {
-      return [];
+      return ([], false);
     }
   }
 }

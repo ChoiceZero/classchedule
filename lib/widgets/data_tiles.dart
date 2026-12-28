@@ -23,18 +23,29 @@ class ExportTile extends StatelessWidget {
   );
 }
 
-Future<void> _export(BuildContext context, ScheduleStore store) async {
+Future<void> _export(BuildContext context, ScheduleStore store) {
+  final now = DateTime.now();
+  final date = now.toIso8601String().split('T').first;
+  return _saveFile(
+    context,
+    'classchedule-$date.json',
+    encodeTimetable(store.classes, now),
+    done: context.l10n.exportDone,
+  );
+}
+
+/// Lets the user save [text] as a file and says how it went.
+Future<void> _saveFile(
+  BuildContext context,
+  String name,
+  String text, {
+  required String done,
+}) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final now = DateTime.now();
-  final date = now.toIso8601String().split('T').first;
   try {
-    final saved = await saveFile(
-      'classchedule-$date.json',
-      encodeTimetable(store.classes, now),
-    );
-    if (saved) _say(messenger, l10n.exportDone);
+    if (await saveFile(name, text)) _say(messenger, done);
   } on PlatformException {
     await showFailure(navigator, l10n.exportFailed);
   }
@@ -201,6 +212,81 @@ class EraseTile extends StatelessWidget {
     } on ScheduleSaveException {
       await showFailure(navigator, l10n.eraseFailed);
     }
+  }
+}
+
+/// Says that the saved timetable is damaged. Only for a store that has a
+/// [ScheduleStore.damaged] copy.
+class DamagedNotice extends StatelessWidget {
+  const DamagedNotice({super.key, required this.store});
+
+  final ScheduleStore store;
+
+  Future<void> _discard(BuildContext context) async {
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final failed = context.l10n.settingFailed;
+    try {
+      await store.discardDamaged();
+    } on ScheduleSaveException {
+      await showFailure(navigator, failed);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final buttonStyle = TextButton.styleFrom(
+      foregroundColor: scheme.onErrorContainer,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Material(
+        color: scheme.errorContainer,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(26),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 12, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.damagedTitle,
+                style: Theme.of(context).textTheme.titleMediumEmphasized
+                    ?.copyWith(color: scheme.onErrorContainer),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.damagedText(l10n.damagedDone),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: scheme.onErrorContainer),
+              ),
+              const SizedBox(height: 4),
+              Wrap(
+                children: [
+                  TextButton(
+                    style: buttonStyle,
+                    onPressed: () => _saveFile(
+                      context,
+                      'classchedule-damaged.json',
+                      store.damaged!,
+                      done: l10n.damagedSaved,
+                    ),
+                    child: Text(l10n.damagedSave),
+                  ),
+                  TextButton(
+                    style: buttonStyle,
+                    onPressed: () => _discard(context),
+                    child: Text(l10n.damagedDone),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

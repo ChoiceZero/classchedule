@@ -187,5 +187,14 @@
   "setupEmpty": "Semaine vide",
   "setupEmptyHint": "Ajoutez tout de suite vos propres cours.",
   "setupStart": "Commencer",
-  "setupFailed": "Impossible d’enregistrer votre semaine. Réessayez."
+  "setupFailed": "Impossible d’enregistrer votre semaine. Réessayez.",
+  "crashTitle": "Un problème est survenu ici",
+  "crashText": "Vos cours enregistrés ne sont pas touchés. Fermez l’app et rouvrez-la. Si cela se reproduit, merci de le signaler.",
+  "startFailedTitle": "Classchedule n’a pas pu démarrer",
+  "startFailedText": "L’app n’a pas pu lire ses données sur ce téléphone. Rien n’a été supprimé. Réessayez ou redémarrez le téléphone.",
+  "damagedTitle": "Certains cours n’ont pas pu être lus",
+  "damagedText": "L’emploi du temps enregistré est endommagé. Les cours lisibles sont ci-dessous. L’original est gardé jusqu’à ce que vous touchiez « {done} ». Enregistrez une copie si vous voulez la joindre à un signalement.",
+  "damagedSave": "Enregistrer une copie",
+  "damagedSaved": "Copie enregistrée",
+  "damagedDone": "Supprimer l’original"
 }

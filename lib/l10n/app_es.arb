@@ -187,5 +187,14 @@
   "setupEmpty": "Semana vacía",
   "setupEmptyHint": "Añade tus propias clases desde el principio.",
   "setupStart": "Empezar",
-  "setupFailed": "No se ha podido guardar tu semana. Inténtalo de nuevo."
+  "setupFailed": "No se ha podido guardar tu semana. Inténtalo de nuevo.",
+  "crashTitle": "Algo ha fallado aquí",
+  "crashText": "Tus clases guardadas no se han visto afectadas. Cierra la app y vuelve a abrirla. Si se repite, infórmanos del error.",
+  "startFailedTitle": "Classchedule no se ha podido iniciar",
+  "startFailedText": "No ha podido leer sus datos en este teléfono. No se ha borrado nada. Inténtalo de nuevo o reinicia el teléfono.",
+  "damagedTitle": "Algunas clases no se han podido leer",
+  "damagedText": "El horario guardado está dañado. Abajo están las clases que se han podido leer. El original se conserva hasta que toques «{done}». Guarda una copia si quieres enviarla con un informe de error.",
+  "damagedSave": "Guardar copia",
+  "damagedSaved": "Copia guardada",
+  "damagedDone": "Descartar original"
 }

@@ -464,5 +464,21 @@
   "setupEmpty": "Empty week",
   "setupEmptyHint": "Add your own classes right away.",
   "setupStart": "Start",
-  "setupFailed": "Could not save your week. Try again."
+  "setupFailed": "Could not save your week. Try again.",
+  "crashTitle": "Something went wrong here",
+  "crashText": "Your saved classes are not affected. Close the app and open it again. If this comes back, please report it.",
+  "startFailedTitle": "Classchedule could not start",
+  "startFailedText": "It could not read its data on this phone. Nothing was deleted. Try again, or restart the phone.",
+  "damagedTitle": "Some classes could not be read",
+  "damagedText": "The saved timetable is damaged. The classes that could be read are below. The original is kept until you tap “{done}”. Save a copy if you want to send it with a bug report.",
+  "@damagedText": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      }
+    }
+  },
+  "damagedSave": "Save copy",
+  "damagedSaved": "Copy saved",
+  "damagedDone": "Discard original"
 }

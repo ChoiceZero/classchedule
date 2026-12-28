@@ -35,7 +35,7 @@
   "cancel": "Abbrechen",
   "ok": "OK",
   "close": "Schließen",
-  "tryAgain": "Erneut versuchen",
+  "tryAgain": "Noch einmal versuchen",
   "undo": "Rückgängig",
   "rightNow": "Gerade jetzt",
   "upNext": "Als Nächstes",
@@ -187,5 +187,14 @@
   "setupEmpty": "Leere Woche",
   "setupEmptyHint": "Trage gleich deine eigenen Stunden ein.",
   "setupStart": "Los",
-  "setupFailed": "Deine Woche konnte nicht gespeichert werden. Versuche es noch einmal."
+  "setupFailed": "Deine Woche konnte nicht gespeichert werden. Versuche es noch einmal.",
+  "crashTitle": "Hier ist etwas schiefgegangen",
+  "crashText": "Deine gespeicherten Stunden sind nicht betroffen. Schließe die App und öffne sie wieder. Falls das noch einmal passiert, melde es bitte.",
+  "startFailedTitle": "Classchedule konnte nicht starten",
+  "startFailedText": "Die App konnte ihre Daten auf diesem Handy nicht lesen. Es wurde nichts gelöscht. Versuche es noch einmal oder starte das Handy neu.",
+  "damagedTitle": "Einige Stunden waren nicht lesbar",
+  "damagedText": "Der gespeicherte Stundenplan ist beschädigt. Die lesbaren Stunden stehen unten. Das Original bleibt erhalten, bis du auf „{done}“ tippst. Speichere eine Kopie, wenn du sie mit einem Fehlerbericht senden möchtest.",
+  "damagedSave": "Kopie speichern",
+  "damagedSaved": "Kopie gespeichert",
+  "damagedDone": "Original verwerfen"
 }

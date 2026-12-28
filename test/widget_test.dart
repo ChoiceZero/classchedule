@@ -10,6 +10,7 @@ import 'package:classchedule/store/settings_store.dart';
 import 'package:classchedule/theme/app_theme.dart';
 import 'package:classchedule/util/device.dart';
 import 'package:classchedule/widgets/class_card.dart';
+import 'package:classchedule/screens/error_page.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,6 +42,12 @@ class FlakyPrefs implements SharedPreferences {
   Future<bool> setString(String key, String value) async {
     await gate?.future;
     if (!failing) saved[key] = value;
+    return !failing;
+  }
+
+  @override
+  Future<bool> remove(String key) async {
+    if (!failing) saved.remove(key);
     return !failing;
   }
 
@@ -932,5 +939,59 @@ void main() {
     expect(reloaded.isNew, isFalse);
 
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('A damaged timetable is kept until it is discarded', (
+    tester,
+  ) async {
+    final raw = jsonEncode([
+      sampleWeek.first.toJson(),
+      {...sampleWeek.last.toJson(), 'day': 9},
+    ]);
+    final prefs = FlakyPrefs()..saved[ScheduleStore.storageKey] = raw;
+    final store = ScheduleStore(prefs);
+    await store.load();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        settings: SettingsStore(prefs),
+        clock: () => DateTime(2026, 12, 24, 16, 20),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Some classes could not be read'), findsOneWidget);
+    expect(store.classes, [sampleWeek.first]);
+
+    // A change overwrites the timetable, but the copy outlives it.
+    await store.clearAll();
+    final reloaded = ScheduleStore(prefs);
+    await reloaded.load();
+    expect(reloaded.damaged, raw);
+
+    await tester.pump();
+    await tester.tap(find.text('Discard original'));
+    await tester.pumpAndSettle();
+    expect(find.text('Some classes could not be read'), findsNothing);
+    expect(prefs.saved.keys, [ScheduleStore.storageKey]);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('The error page works without the app around it', (tester) async {
+    tester.platformDispatcher.localeTestValue = const Locale('de');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+    var retries = 0;
+    await tester.pumpWidget(ErrorPage(onRetry: () => retries++));
+    await tester.tap(find.text('Noch einmal versuchen'));
+    expect(retries, 1);
+
+    // In place of one row of a list.
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ListView(children: const [ErrorPage(language: 'en')]),
+      ),
+    );
+    expect(find.text('Something went wrong here'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
   });
 }
