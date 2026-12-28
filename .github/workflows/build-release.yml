@@ -46,9 +46,27 @@ jobs:
         with:
           fetch-depth: 0 # the version code is the commit count
       - uses: ./.github/actions/setup
+      # Android only updates an app that is signed with the same key, so nothing
+      # may ship with another one.
+      - name: Get the signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -z $KEYSTORE || -z $STORE_PASSWORD || -z $ALIAS || -z $KEY_PASSWORD ]]; then
+            echo "::error::A signing secret is missing. The README says how to add ANDROID_KEYSTORE, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD."
+            exit 1
+          fi
+          base64 --decode <<< "$KEYSTORE" > "$RUNNER_TEMP/release.jks"
       - name: Build
         env:
           VERSION: ${{ needs.plan.outputs.version }}
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           code=$(git rev-list --count HEAD)
           flutter build apk --release --build-name "$VERSION" --build-number "$code"
@@ -56,6 +74,18 @@ jobs:
           mkdir dist
           cp build/app/outputs/flutter-apk/app-release.apk "dist/classchedule-$VERSION-android.apk"
           cp build/app/outputs/bundle/release/app-release.aab "dist/classchedule-$VERSION-android.aab"
+      - name: Delete the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+      - name: Check the signatures
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs dist/*.apk | tee certificate.txt
+          if grep -q "CN=Android Debug" certificate.txt; then
+            echo "::error::The APK is signed with the debug key."
+            exit 1
+          fi
+          jarsigner -verify dist/*.aab | grep "jar verified"
       - uses: actions/upload-artifact@v7
         with:
           name: build-android
