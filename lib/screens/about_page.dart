@@ -75,6 +75,21 @@ class AboutPage extends StatelessWidget {
               ),
             ],
           ),
+          SettingsGroup(
+            title: l10n.support,
+            children: const [
+              LinkTile(
+                icon: Icons.favorite_rounded,
+                title: 'GitHub Sponsors',
+                url: sponsorsUrl,
+              ),
+              LinkTile(
+                icon: Icons.local_cafe_rounded,
+                title: 'Buy Me a Coffee',
+                url: buyMeACoffeeUrl,
+              ),
+            ],
+          ),
           Text(
             l10n.madeWith('❤️'),
             semanticsLabel: l10n.madeWith(l10n.love),

@@ -311,5 +311,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "support": "Support the project"
 }

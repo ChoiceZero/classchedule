@@ -126,5 +126,6 @@
   "licensesHint": "Classchedule es software libre con licencia MIT.",
   "madeWith": "Hecho con {love} en el País Vasco, España",
   "love": "amor",
-  "linkFailed": "No se ha podido abrir {url}"
+  "linkFailed": "No se ha podido abrir {url}",
+  "support": "Apoya el proyecto"
 }
