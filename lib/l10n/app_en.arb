@@ -359,7 +359,7 @@
   },
   "tutorialClassResult": "The class appears under its day in the Week tab.",
   "tutorialWeekTitle": "Fill in your whole week",
-  "tutorialWeekSteps": "If you see the sample week, tap ⋯ in the Week tab and choose “{clearAll}”.\nAdd each class. A subject you have on three days needs three classes, one per day.\nTap a class to correct it.",
+  "tutorialWeekSteps": "If you see the sample week, tap the three dots in the Week tab and choose “{clearAll}”.\nAdd each class. A subject you have on three days needs three classes, one per day.\nTap a class to correct it.",
   "@tutorialWeekSteps": {
     "placeholders": {
       "clearAll": {

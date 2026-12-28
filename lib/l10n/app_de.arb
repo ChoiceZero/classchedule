@@ -146,7 +146,7 @@
   "tutorialClassSteps": "Tippe auf „{addClass}“.\nGib den Namen ein und wähle den Tag.\nTippe auf die Uhrzeit, um den Beginn festzulegen. Stelle die Dauer mit − und + ein oder wähle eine darunter.\nTippe im Editor auf „{addClass}“.",
   "tutorialClassResult": "Die Stunde steht im Tab „Woche“ unter ihrem Tag.",
   "tutorialWeekTitle": "Die ganze Woche eintragen",
-  "tutorialWeekSteps": "Wenn du die Beispielwoche siehst, tippe im Tab „Woche“ auf ⋯ und wähle „{clearAll}“.\nTrage jede Stunde ein. Ein Fach an drei Tagen braucht drei Einträge, einen pro Tag.\nTippe auf eine Stunde, um sie zu korrigieren.",
+  "tutorialWeekSteps": "Wenn du die Beispielwoche siehst, tippe im Tab „Woche“ auf die drei Punkte und wähle „{clearAll}“.\nTrage jede Stunde ein. Ein Fach an drei Tagen braucht drei Einträge, einen pro Tag.\nTippe auf eine Stunde, um sie zu korrigieren.",
   "tutorialWeekResult": "Die Karte oben zählt deine Stunden, die Zeit und die Schultage zusammen.",
   "tutorialNowTitle": "Deinen Tag verfolgen",
   "tutorialNowSteps": "Öffne den Tab „Jetzt“.\nWährend einer Stunde zeigt die große Karte, wie lange sie noch dauert. Dazwischen zählt sie bis zur nächsten herunter.\nUnter „{upNext}“ steht die nächste Stunde. Tippe darauf, um sie zu ändern.",

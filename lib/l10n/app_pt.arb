@@ -146,7 +146,7 @@
   "tutorialClassSteps": "Toque em «{addClass}».\nEscreva o nome e escolha o dia.\nToque na hora para definir o início. Ajuste a duração com − e +, ou escolha uma em baixo.\nToque em «{addClass}» no editor.",
   "tutorialClassResult": "A aula aparece no seu dia, no separador Semana.",
   "tutorialWeekTitle": "Preencha a semana inteira",
-  "tutorialWeekSteps": "Se vir a semana de exemplo, toque em ⋯ no separador Semana e escolha «{clearAll}».\nAdicione cada aula. Uma disciplina em três dias precisa de três aulas, uma por dia.\nToque numa aula para a corrigir.",
+  "tutorialWeekSteps": "Se vir a semana de exemplo, toque nos três pontos no separador Semana e escolha «{clearAll}».\nAdicione cada aula. Uma disciplina em três dias precisa de três aulas, uma por dia.\nToque numa aula para a corrigir.",
   "tutorialWeekResult": "O cartão no topo soma as suas aulas, horas e dias de aulas.",
   "tutorialNowTitle": "Acompanhe o seu dia",
   "tutorialNowSteps": "Abra o separador Agora.\nDurante uma aula, o cartão grande mostra quanto falta. Entre aulas, faz a contagem até à seguinte.\nVeja em «{upNext}» qual é a próxima aula e toque nela se a quiser alterar.",
