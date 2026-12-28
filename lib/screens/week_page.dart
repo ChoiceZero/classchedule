@@ -204,29 +204,44 @@ class _WeekPageState extends State<WeekPage> {
   }
 }
 
+bool _loadingSample = false;
+
 /// Replaces the timetable with the sample week and says how it went. Asks first
-/// if that removes classes, including one that is still being saved.
+/// if that removes classes, and again if the week changed before its turn.
 Future<void> loadSampleWeek(BuildContext context, ScheduleStore store) async {
-  await store.settled;
-  if (!context.mounted) return;
-  final count = store.classes.length;
-  if (count > 0) {
-    final confirmed = await _confirm(
-      context,
-      title: 'Load sample week?',
-      message:
-          'This replaces your $count ${count == 1 ? 'class' : 'classes'} '
-          'with 26 example classes.',
-      confirmLabel: 'Load sample',
-    );
-    if (!confirmed || !context.mounted) return;
+  if (_loadingSample) return;
+  _loadingSample = true;
+  try {
+    while (true) {
+      if (!context.mounted) return;
+      final seen = store.classes;
+      final count = seen.length;
+      if (count > 0) {
+        final confirmed = await _confirm(
+          context,
+          title: 'Load sample week?',
+          message:
+              'This replaces your $count ${count == 1 ? 'class' : 'classes'} '
+              'with 26 example classes.',
+          confirmLabel: 'Load sample',
+        );
+        if (!confirmed || !context.mounted) return;
+      }
+      try {
+        await _saveAndTell(
+          context,
+          () => store.replaceAll(sampleWeek, seen: seen),
+          done: 'Sample week loaded',
+          failed: 'Could not load the sample week. Try again.',
+        );
+        return;
+      } on TimetableChangedException {
+        continue;
+      }
+    }
+  } finally {
+    _loadingSample = false;
   }
-  await _saveAndTell(
-    context,
-    () => store.replaceAll(sampleWeek),
-    done: 'Sample week loaded',
-    failed: 'Could not load the sample week. Try again.',
-  );
 }
 
 Future<void> _saveAndTell(
@@ -235,18 +250,32 @@ Future<void> _saveAndTell(
   required String done,
   required String failed,
 }) async {
-  // The page may be gone by the time the save ends, but not its messenger.
+  // The page may be gone by the time the save ends, but not these.
   final messenger = ScaffoldMessenger.of(context);
-  var message = done;
+  final navigator = Navigator.of(context, rootNavigator: true);
   try {
     await save();
   } on ScheduleSaveException {
-    message = failed;
+    if (!navigator.mounted) return;
+    // Not a snackbar: that would replace an Undo that still works.
+    await showDialog<void>(
+      context: navigator.context,
+      builder: (dialogContext) => AlertDialog(
+        content: Text(failed),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+    return;
   }
   if (!messenger.mounted) return;
   messenger
     ..clearSnackBars()
-    ..showSnackBar(SnackBar(content: Text(message)));
+    ..showSnackBar(SnackBar(content: Text(done)));
 }
 
 Future<bool> _confirm(

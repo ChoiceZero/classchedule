@@ -36,7 +36,7 @@ Future<void> _undoDelete(
     if (conflict != null) {
       problem = '${conflict.name} now takes the time of ${removed.name}.';
     }
-  } on ClassChangedException {
+  } on TimetableChangedException {
     problem = 'The week was replaced, so ${removed.name} stays removed.';
   } on ScheduleSaveException {
     problem = 'Could not restore ${removed.name}.';
@@ -197,7 +197,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     final ClassBlock? conflict;
     try {
       conflict = await widget.store.saveClass(draft, edited: widget.existing);
-    } on ClassChangedException {
+    } on TimetableChangedException {
       _showSaveError(messenger, _changedMessage);
       return;
     } on ScheduleSaveException {
@@ -224,7 +224,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     setState(() => _busy = true);
     try {
       await store.removeClass(existing);
-    } on ClassChangedException {
+    } on TimetableChangedException {
       _showSaveError(messenger, _changedMessage);
       return;
     } on ScheduleSaveException {

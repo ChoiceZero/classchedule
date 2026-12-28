@@ -322,7 +322,7 @@ void main() {
     final clearing = store.clearAll();
     final restoring = expectLater(
       store.restoreClass(removed),
-      throwsA(isA<ClassChangedException>()),
+      throwsA(isA<TimetableChangedException>()),
     );
     await Future<void>.delayed(Duration.zero);
     // Nothing shows as cleared until it is saved.
@@ -335,7 +335,7 @@ void main() {
     // Nor does an Undo tapped later.
     await expectLater(
       store.restoreClass(removed),
-      throwsA(isA<ClassChangedException>()),
+      throwsA(isA<TimetableChangedException>()),
     );
   });
 
@@ -345,7 +345,7 @@ void main() {
     final mine = stock.copyWith(name: 'Mine');
     await store.saveClass(mine, edited: stock);
     await store.replaceAll(sampleWeek);
-    final stale = throwsA(isA<ClassChangedException>());
+    final stale = throwsA(isA<TimetableChangedException>());
     await expectLater(store.saveClass(mine, edited: mine), stale);
     await expectLater(store.removeClass(mine), stale);
     expect(store.classes, sampleWeek);
@@ -373,12 +373,16 @@ void main() {
     final load = find.text('Load sample week');
     await tester.ensureVisible(load);
     await tester.tap(load);
+    await tester.tap(load);
     prefs.gate!.complete();
     await saving;
     await tester.pumpAndSettle();
 
     expect(find.text('Load sample week?'), findsOneWidget);
     expect(store.classes, [sampleWeek.first]);
+    await tester.tap(find.text('Load sample'));
+    await tester.pumpAndSettle();
+    expect(store.classes, sampleWeek);
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -444,6 +448,44 @@ void main() {
 
     expect(find.text('Week overview'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a clear that fails keeps the Undo', (tester) async {
+    final prefs = FlakyPrefs();
+    final store = ScheduleStore(prefs);
+    await store.load();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        clock: () => DateTime(2026, 12, 24, 10, 20),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byType(ClassCard).first);
+    await tester.pumpAndSettle();
+    final delete = find.byTooltip('Delete class');
+    await tester.ensureVisible(delete);
+    await tester.pumpAndSettle();
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+
+    prefs.failing = true;
+    await tester.tap(find.byTooltip('Week options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear all classes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear all'));
+    await tester.pumpAndSettle();
+    expect(find.text('Could not clear the week. Try again.'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    prefs.failing = false;
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(store.classes.length, sampleWeek.length);
 
     await tester.pumpWidget(const SizedBox());
   });

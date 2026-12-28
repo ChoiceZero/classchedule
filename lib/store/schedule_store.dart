@@ -16,13 +16,13 @@ class ScheduleSaveException implements Exception {
   String toString() => 'The timetable could not be saved.';
 }
 
-/// Thrown when a change is about a class that is no longer in the timetable as
-/// the user saw it, for example because the week was replaced meanwhile.
-class ClassChangedException implements Exception {
-  const ClassChangedException();
+/// Thrown when a change is about a class or week that is no longer as the user
+/// saw it, for example because the week was replaced meanwhile.
+class TimetableChangedException implements Exception {
+  const TimetableChangedException();
 
   @override
-  String toString() => 'The class has changed since it was opened.';
+  String toString() => 'The timetable has changed meanwhile.';
 }
 
 /// Owns the weekly timetable and keeps it in local preferences.
@@ -41,9 +41,6 @@ class ScheduleStore extends ChangeNotifier {
   final Set<ClassBlock> _removed = {};
 
   List<ClassBlock> get classes => List.unmodifiable(_classes);
-
-  /// Completes once every change made so far is saved or has failed.
-  Future<void> get settled => _lastChange;
 
   bool get isEmpty => _classes.isEmpty;
 
@@ -74,7 +71,7 @@ class ScheduleStore extends ChangeNotifier {
 
   /// Adds [block], or replaces the class with its id. Returns the class that
   /// already takes its time, in which case nothing changes, or null once saved.
-  /// Throws a [ClassChangedException] if [edited], the class as the user opened
+  /// Throws a [TimetableChangedException] if [edited], the class as the user opened
   /// it, is not in the timetable any more.
   Future<ClassBlock?> saveClass(ClassBlock block, {ClassBlock? edited}) =>
       _inTurn(() async {
@@ -92,7 +89,7 @@ class ScheduleStore extends ChangeNotifier {
         return null;
       });
 
-  /// Removes [block]. Throws a [ClassChangedException] if it is not in the
+  /// Removes [block]. Throws a [TimetableChangedException] if it is not in the
   /// timetable any more.
   Future<void> removeClass(ClassBlock block) => _inTurn(() async {
     _requireUnchanged(block);
@@ -105,9 +102,9 @@ class ScheduleStore extends ChangeNotifier {
 
   /// Puts a removed class back. Returns the class that has taken its slot
   /// since, in which case nothing changes, or null once it is restored. Throws
-  /// a [ClassChangedException] if its week was cleared or replaced.
+  /// a [TimetableChangedException] if its week was cleared or replaced.
   Future<ClassBlock?> restoreClass(ClassBlock block) => _inTurn(() async {
-    if (!_removed.contains(block)) throw const ClassChangedException();
+    if (!_removed.contains(block)) throw const TimetableChangedException();
     final conflict = overlapFor(block);
     if (conflict != null) return conflict;
     await _commit([..._classes, block]);
@@ -116,12 +113,20 @@ class ScheduleStore extends ChangeNotifier {
   });
 
   void _requireUnchanged(ClassBlock block) {
-    if (byId(block.id) != block) throw const ClassChangedException();
+    if (byId(block.id) != block) throw const TimetableChangedException();
   }
 
-  Future<void> replaceAll(Iterable<ClassBlock> blocks) {
+  /// Replaces the whole week. Throws a [TimetableChangedException] if [seen],
+  /// the week the user agreed to replace, is not the current one any more.
+  Future<void> replaceAll(
+    Iterable<ClassBlock> blocks, {
+    List<ClassBlock>? seen,
+  }) {
     final next = List<ClassBlock>.of(blocks);
     return _inTurn(() async {
+      if (seen != null && !listEquals(seen, _classes)) {
+        throw const TimetableChangedException();
+      }
       await _commit(next);
       _removed.clear();
     });
