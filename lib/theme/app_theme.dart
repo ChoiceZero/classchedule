@@ -2,13 +2,31 @@ import 'package:material_ui/material_ui.dart';
 
 const Color seedColor = Color(0xFF0D9488);
 
-ColorScheme _buildScheme(Brightness brightness) {
+enum AppPalette {
+  teal(seedColor),
+  blue(Color(0xFF2F6FDE)),
+  violet(Color(0xFF7A4FD0)),
+  rose(Color(0xFFC2416B)),
+  orange(Color(0xFFC7651B)),
+  green(Color(0xFF3F8F3A)),
+
+  /// Takes its color from the phone, where Android offers one.
+  wallpaper(null);
+
+  const AppPalette(this.seed);
+
+  final Color? seed;
+}
+
+ColorScheme _buildScheme(Brightness brightness, Color seed) {
   final light = brightness == Brightness.light;
   final base = ColorScheme.fromSeed(
-    seedColor: seedColor,
+    seedColor: seed,
     brightness: brightness,
     dynamicSchemeVariant: DynamicSchemeVariant.tonalSpot,
   );
+  // The warm accents were picked by hand for the original teal.
+  if (seed != seedColor) return base;
   return base.copyWith(
     secondary: light ? const Color(0xFF8B4E00) : const Color(0xFFFFB86A),
     onSecondary: light ? Colors.white : const Color(0xFF492900),
@@ -29,8 +47,8 @@ ColorScheme _buildScheme(Brightness brightness) {
   );
 }
 
-ThemeData buildAppTheme(Brightness brightness) {
-  final scheme = _buildScheme(brightness);
+ThemeData buildAppTheme(Brightness brightness, {Color seed = seedColor}) {
+  final scheme = _buildScheme(brightness, seed);
   final isDark = brightness == Brightness.dark;
   final typography = Typography.material2025(colorScheme: scheme);
   final baseText = (isDark ? typography.white : typography.black).apply(

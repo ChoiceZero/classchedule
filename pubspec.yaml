@@ -10,6 +10,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
   material_ui: ^1.14.0
   shared_preferences: ^2.5.5
 
@@ -21,11 +24,18 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
+  assets:
+    - LICENSE
+    - PRIVACY.md
+    - assets/privacy/
+    - assets/icon.png
 
 flutter_launcher_icons:
   android: true
   ios: false
   image_path: "assets/icon.png"
-  adaptive_icon_background: "#0D9488"
+  adaptive_icon_background: "#064E47"
   adaptive_icon_foreground: "assets/icon_foreground.png"
+  adaptive_icon_monochrome: "assets/icon_foreground.png"
   min_sdk_android: 21

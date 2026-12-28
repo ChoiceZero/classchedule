@@ -1,11 +1,14 @@
 import 'dart:convert';
 
+import 'package:classchedule/l10n/l10n.dart';
 import 'package:classchedule/models/class_block.dart';
 import 'package:classchedule/models/sample_data.dart';
 import 'package:classchedule/models/schedule.dart';
 import 'package:classchedule/store/schedule_store.dart';
 import 'package:classchedule/util/format.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 ClassBlock block({
@@ -266,17 +269,19 @@ void main() {
       TestWidgetsFlutterBinding.ensureInitialized();
     });
 
-    test('first load seeds the sample week and persists it', () async {
+    test('the timetable is new until a first week is saved', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final store = ScheduleStore(prefs);
       await store.load();
-      expect(store.classes.length, sampleWeek.length);
-      expect(prefs.getString(ScheduleStore.storageKey), isNotNull);
+      expect(store.isNew, isTrue);
+      await store.replaceAll(sampleWeek);
+      expect(store.isNew, isFalse);
 
       final reloaded = ScheduleStore(prefs);
       await reloaded.load();
-      expect(reloaded.classes.length, sampleWeek.length);
+      expect(reloaded.isNew, isFalse);
+      expect(reloaded.classes, sampleWeek);
     });
 
     test('save, remove, restore and reload round trip', () async {
@@ -366,41 +371,46 @@ void main() {
   });
 
   group('formatting', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    // The app gets these from its localization delegates.
+    setUpAll(initializeDateFormatting);
+
     test('time values wrap and respect 12/24 hour', () {
-      expect(formatTimeValue(8 * 60 + 5, use24Hour: true), '08:05');
-      expect(formatTimeValue(8 * 60 + 5, use24Hour: false), '8:05 AM');
-      expect(formatTimeValue(12 * 60 + 30, use24Hour: false), '12:30 PM');
-      expect(formatTimeValue(0, use24Hour: false), '12:00 AM');
-      expect(formatTimeValue(13 * 60 + 45, use24Hour: false), '1:45 PM');
+      expect(formatTimeValue(en, 8 * 60 + 5, use24Hour: true), '08:05');
+      expect(formatTimeValue(en, 8 * 60 + 5, use24Hour: false), '8:05 AM');
+      expect(formatTimeValue(en, 12 * 60 + 30, use24Hour: false), '12:30 PM');
+      expect(formatTimeValue(en, 0, use24Hour: false), '12:00 AM');
+      expect(formatTimeValue(en, 13 * 60 + 45, use24Hour: false), '1:45 PM');
     });
 
     test('durations and countdowns', () {
       expect(formatDuration(45), '45 min');
       expect(formatDuration(60), '1 h');
       expect(formatDuration(90), '1 h 30 min');
-      expect(formatRemaining(const Duration(seconds: 10)), '1 min');
-      expect(formatRemaining(const Duration(minutes: 42)), '42 min');
-      expect(formatRemaining(const Duration(minutes: 65)), '1 h 05 min');
-      expect(formatRemaining(const Duration(hours: 26)), '1 d 2 h');
-      expect(formatCountdown(const Duration(seconds: 30)), 'in < 1 min');
-      expect(formatCountdown(const Duration(minutes: 25)), 'in 25 min');
-      expect(formatCountdown(Duration.zero), 'now');
-      expect(formatShortRemaining(const Duration(seconds: 1)), '1 min');
-      expect(formatShortRemaining(const Duration(minutes: 60)), '1 h');
-      expect(formatShortRemaining(const Duration(minutes: 75)), '1 h 15 min');
+      expect(formatRemaining(en, const Duration(seconds: 10)), '1 min');
+      expect(formatRemaining(en, const Duration(minutes: 42)), '42 min');
+      expect(formatRemaining(en, const Duration(minutes: 65)), '1 h 05 min');
+      expect(formatRemaining(en, const Duration(hours: 26)), '1 d 2 h');
+      expect(formatCountdown(en, const Duration(seconds: 30)), 'in < 1 min');
+      expect(formatCountdown(en, const Duration(minutes: 25)), 'in 25 min');
+      expect(formatCountdown(en, Duration.zero), 'now');
     });
 
     test('live clock includes seconds', () {
       expect(
-        formatClockValue(DateTime(2026, 12, 24, 8, 5, 7), use24Hour: true),
+        formatClockValue(en, DateTime(2026, 12, 24, 8, 5, 7), use24Hour: true),
         '08:05:07',
       );
       expect(
-        formatClockValue(DateTime(2026, 12, 24, 0, 5, 7), use24Hour: false),
+        formatClockValue(en, DateTime(2026, 12, 24, 0, 5, 7), use24Hour: false),
         '12:05:07 AM',
       );
       expect(
-        formatClockValue(DateTime(2026, 12, 24, 16, 45, 25), use24Hour: false),
+        formatClockValue(
+          en,
+          DateTime(2026, 12, 24, 16, 45, 25),
+          use24Hour: false,
+        ),
         '4:45:25 PM',
       );
     });
@@ -409,19 +419,19 @@ void main() {
       final thursday = DateTime(2026, 12, 24, 10, 20);
       final weekStart = startOfWeek(thursday);
       expect(weekStart, DateTime(2026, 12, 21));
-      expect(formatWeekRange(weekStart), 'Dec 21 – 27');
+      expect(formatWeekRange(en, weekStart), 'Dec 21 – 27');
       final crossMonth = DateTime(2026, 12, 30);
-      expect(formatWeekRange(startOfWeek(crossMonth)), 'Dec 28 – Jan 3');
-      expect(formatLongDate(thursday), 'Thursday, December 24');
+      expect(formatWeekRange(en, startOfWeek(crossMonth)), 'Dec 28 – Jan 3');
+      expect(formatLongDate(en, thursday), 'Thursday, December 24');
       expect(
-        formatDayLabel(thursday, DateTime(2026, 12, 26)),
+        formatDayLabel(en, thursday, DateTime(2026, 12, 26)),
         'Saturday, Dec 26',
       );
       expect(
-        formatDayLabel(thursday, DateTime(2026, 12, 27)),
+        formatDayLabel(en, thursday, DateTime(2026, 12, 27)),
         'Sunday, Dec 27',
       );
-      expect(formatDayLabel(thursday, DateTime(2026, 12, 25)), 'Tomorrow');
+      expect(formatDayLabel(en, thursday, DateTime(2026, 12, 25)), 'Tomorrow');
     });
   });
 }

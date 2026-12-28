@@ -1,0 +1,17 @@
+name: Set up Flutter and Java
+description: The versions that CI and the releases build with
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: 21
+        cache: gradle
+    # Not by GitHub, and it runs before the release is signed, so it is pinned.
+    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      with:
+        flutter-version: 3.50.4
+        cache: true
+    - shell: bash
+      run: flutter pub get

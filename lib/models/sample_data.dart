@@ -1,4 +1,26 @@
+import '../l10n/l10n.dart';
 import 'class_block.dart';
+
+/// The example week with class names in the language of [l10n].
+List<ClassBlock> sampleWeekIn(AppLocalizations l10n) {
+  final names = {
+    'Mathematics': l10n.subjectMathematics,
+    'English': l10n.subjectEnglish,
+    'Biology': l10n.subjectBiology,
+    'History': l10n.subjectHistory,
+    'Art': l10n.subjectArt,
+    'Physics': l10n.subjectPhysics,
+    'Spanish': l10n.subjectSpanish,
+    'Computer Science': l10n.subjectComputerScience,
+    'Physical Education': l10n.subjectPhysicalEducation,
+    'Chemistry': l10n.subjectChemistry,
+    'Music': l10n.subjectMusic,
+    'Geography': l10n.subjectGeography,
+  };
+  return [
+    for (final block in sampleWeek) block.copyWith(name: names[block.name]!),
+  ];
+}
 
 /// A realistic example week, used on first launch and by "Load sample week".
 const List<ClassBlock> sampleWeek = [

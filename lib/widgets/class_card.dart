@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../models/class_block.dart';
 import '../theme/subject_style.dart';
 import '../util/format.dart';
+
+enum ClassBadge { now, done }
 
 /// A pastel card for one class in the week overview.
 class ClassCard extends StatelessWidget {
@@ -16,25 +19,27 @@ class ClassCard extends StatelessWidget {
   final ClassBlock block;
   final VoidCallback onTap;
 
-  /// Optional short status pill, e.g. "Now" or "Done".
-  final String? badge;
+  /// Optional short status pill.
+  final ClassBadge? badge;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final style = styleFor(context, block.name);
-    final isDone = badge == 'Done';
+    final isDone = badge == ClassBadge.done;
+    final badgeLabel = switch (badge) {
+      ClassBadge.now => context.l10n.badgeNow,
+      ClassBadge.done => context.l10n.badgeDone,
+      null => null,
+    };
     final onSoft = isDone ? style.onSoft.withValues(alpha: 0.62) : style.onSoft;
 
     return Semantics(
       button: true,
       label:
           '${block.name}, ${formatTimeRange(context, block)}, '
-          '${formatDuration(block.durationMinutes)}${isDone
-              ? ', done'
-              : badge != null
-              ? ', $badge'
-              : ''}',
+          '${formatDuration(block.durationMinutes)}'
+          '${badgeLabel == null ? '' : ', $badgeLabel'}',
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
@@ -95,7 +100,7 @@ class ClassCard extends StatelessWidget {
                       vertical: 5,
                     ),
                     decoration: ShapeDecoration(
-                      color: badge == 'Now'
+                      color: badge == ClassBadge.now
                           ? style.strong
                           : style.strong.withValues(alpha: 0.12),
                       shape: RoundedSuperellipseBorder(
@@ -105,7 +110,7 @@ class ClassCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (badge == 'Now') ...[
+                        if (badge == ClassBadge.now) ...[
                           Container(
                             width: 6,
                             height: 6,
@@ -117,9 +122,9 @@ class ClassCard extends StatelessWidget {
                           const SizedBox(width: 5),
                         ],
                         Text(
-                          badge!,
+                          badgeLabel!,
                           style: textTheme.labelSmallEmphasized?.copyWith(
-                            color: badge == 'Now'
+                            color: badge == ClassBadge.now
                                 ? style.onStrong
                                 : style.onSoft,
                           ),

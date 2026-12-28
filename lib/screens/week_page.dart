@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../models/class_block.dart';
 import '../models/sample_data.dart';
 import '../models/schedule.dart';
 import '../store/schedule_store.dart';
 import '../util/format.dart';
+import '../widgets/app_header.dart';
 import '../widgets/class_card.dart';
+import '../widgets/data_tiles.dart';
 import '../widgets/failure_dialog.dart';
 
 class WeekPage extends StatefulWidget {
@@ -15,12 +18,14 @@ class WeekPage extends StatefulWidget {
     super.key,
     required this.store,
     required this.clock,
+    required this.onOpenSettings,
     required this.onAddClass,
     required this.onEditClass,
   });
 
   final ScheduleStore store;
   final DateTime Function() clock;
+  final VoidCallback onOpenSettings;
   final VoidCallback onAddClass;
   final ValueChanged<ClassBlock> onEditClass;
 
@@ -76,20 +81,29 @@ class _WeekPageState extends State<WeekPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Header(onOptions: () => _showOptions(context)),
+              AppHeader(
+                onOpenSettings: widget.onOpenSettings,
+                action: IconButton.filledTonal(
+                  tooltip: context.l10n.weekOptions,
+                  onPressed: () => _showOptions(context),
+                  icon: const Icon(Icons.more_horiz_rounded),
+                ),
+              ),
               const SizedBox(height: 20),
               Text(
-                'Week overview',
+                context.l10n.weekOverview,
                 style: Theme.of(context).textTheme.headlineLargeEmphasized,
               ),
               const SizedBox(height: 4),
               Text(
-                formatWeekRange(startOfWeek(now)),
+                formatWeekRange(context.l10n, startOfWeek(now)),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 18),
+              if (widget.store.damaged != null)
+                DamagedNotice(store: widget.store),
               if (classes.isEmpty)
                 _EmptyWeek(
                   onAdd: widget.onAddClass,
@@ -122,6 +136,7 @@ class _WeekPageState extends State<WeekPage> {
       builder: (sheetContext) {
         final scheme = Theme.of(sheetContext).colorScheme;
         final textTheme = Theme.of(sheetContext).textTheme;
+        final l10n = sheetContext.l10n;
         return SafeArea(
           top: false,
           child: Padding(
@@ -144,7 +159,7 @@ class _WeekPageState extends State<WeekPage> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Text(
-                    'Week options',
+                    l10n.weekOptions,
                     style: textTheme.titleLargeEmphasized,
                   ),
                 ),
@@ -153,8 +168,8 @@ class _WeekPageState extends State<WeekPage> {
                   icon: Icons.auto_awesome_rounded,
                   iconBackground: scheme.tertiaryContainer,
                   iconColor: scheme.onTertiaryContainer,
-                  title: 'Load sample week',
-                  subtitle: 'Fill the week with 26 example classes.',
+                  title: l10n.loadSample,
+                  subtitle: l10n.loadSampleHint(sampleWeek.length),
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     loadSampleWeek(context, widget.store);
@@ -165,10 +180,8 @@ class _WeekPageState extends State<WeekPage> {
                   icon: Icons.delete_sweep_rounded,
                   iconBackground: scheme.errorContainer,
                   iconColor: scheme.onErrorContainer,
-                  title: 'Clear all classes',
-                  subtitle: hasClasses
-                      ? 'Remove every class from your schedule.'
-                      : 'Your schedule is already empty.',
+                  title: l10n.clearAll,
+                  subtitle: hasClasses ? l10n.clearAllHint : l10n.clearAllEmpty,
                   enabled: hasClasses,
                   onTap: () {
                     Navigator.of(sheetContext).pop();
@@ -187,32 +200,31 @@ class _WeekPageState extends State<WeekPage> {
 /// Replaces the timetable with the sample week, asking first if that removes
 /// classes.
 Future<void> loadSampleWeek(BuildContext context, ScheduleStore store) {
+  final l10n = context.l10n;
   return _replaceWeek(
     context,
     store,
-    sampleWeek,
-    title: 'Load sample week?',
-    message: (classes) =>
-        'This replaces your $classes with 26 example classes.',
-    confirmLabel: 'Load sample',
-    done: 'Sample week loaded',
-    failed: 'Could not load the sample week. Try again.',
+    sampleWeekIn(l10n),
+    title: l10n.loadSampleTitle,
+    message: (classes) => l10n.loadSampleMessage(classes, sampleWeek.length),
+    confirmLabel: l10n.loadSampleConfirm,
+    done: l10n.loadSampleDone,
+    failed: l10n.loadSampleFailed,
   );
 }
 
 Future<void> _clearWeek(BuildContext context, ScheduleStore store) {
+  final l10n = context.l10n;
   return _replaceWeek(
     context,
     store,
     const [],
-    title: 'Clear all classes?',
-    message: (classes) =>
-        'This removes all $classes from your week. '
-        'You can load the sample week again later.',
-    confirmLabel: 'Clear all',
+    title: l10n.clearAllTitle,
+    message: l10n.clearAllMessage,
+    confirmLabel: l10n.clearAllConfirm,
     destructive: true,
-    done: 'Week cleared',
-    failed: 'Could not clear the week. Try again.',
+    done: l10n.clearAllDone,
+    failed: l10n.clearAllFailed,
   );
 }
 
@@ -245,7 +257,7 @@ Future<void> _replaceWeek(
         final confirmed = await _confirm(
           context,
           title: title,
-          message: message('$count ${count == 1 ? 'class' : 'classes'}'),
+          message: message(context.l10n.classCount(count)),
           confirmLabel: confirmLabel,
           destructive: destructive,
         );
@@ -290,7 +302,7 @@ Future<bool> _confirm(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: const Text('Cancel'),
+          child: Text(dialogContext.l10n.cancel),
         ),
         FilledButton(
           style: destructive
@@ -306,48 +318,6 @@ Future<bool> _confirm(
     ),
   );
   return result ?? false;
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.onOptions});
-
-  final VoidCallback onOptions;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    return Row(
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: ShapeDecoration(
-            color: scheme.primary,
-            shape: MaterialShapeBorder(shape: MaterialShapes.cookie9Sided),
-          ),
-          child: Icon(
-            Icons.calendar_view_week_rounded,
-            color: scheme.onPrimary,
-            size: 22,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Text(
-          'Classchedule',
-          style: textTheme.titleMediumEmphasized?.copyWith(
-            color: scheme.onSurface,
-          ),
-        ),
-        const Spacer(),
-        IconButton.filledTonal(
-          tooltip: 'Week options',
-          onPressed: onOptions,
-          icon: const Icon(Icons.more_horiz_rounded),
-        ),
-      ],
-    );
-  }
 }
 
 class _WeekSummary extends StatelessWidget {
@@ -384,7 +354,7 @@ class _WeekSummary extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      'THIS WEEK',
+                      context.l10n.thisWeek,
                       style: textTheme.labelSmallEmphasized?.copyWith(
                         color: scheme.onPrimaryContainer,
                         letterSpacing: 1.2,
@@ -403,7 +373,7 @@ class _WeekSummary extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        '${classes.length} ${classes.length == 1 ? 'class' : 'classes'}',
+                        context.l10n.classCount(classes.length),
                         style: textTheme.labelSmallEmphasized?.copyWith(
                           color: scheme.onPrimary,
                         ),
@@ -417,12 +387,12 @@ class _WeekSummary extends StatelessWidget {
                   children: [
                     _SummaryStat(
                       value: formatDuration(totalMinutes),
-                      label: 'Scheduled time',
+                      label: context.l10n.scheduledTime,
                     ),
                     const SizedBox(width: 28),
                     _SummaryStat(
-                      value: '$activeDays ${activeDays == 1 ? 'day' : 'days'}',
-                      label: 'School days',
+                      value: context.l10n.dayCount(activeDays),
+                      label: context.l10n.schoolDays,
                     ),
                   ],
                 ),
@@ -518,14 +488,14 @@ class _DaySection extends StatelessWidget {
           Row(
             children: [
               Text(
-                weekdayNames[day - 1],
+                weekdayName(context.l10n, day),
                 style: textTheme.titleLargeEmphasized?.copyWith(
                   color: isToday ? scheme.primary : scheme.onSurface,
                 ),
               ),
               const SizedBox(width: 8),
               Text(
-                '${monthShortNames[date.month - 1]} ${date.day}',
+                formatShortDate(context.l10n, date),
                 style: textTheme.labelLarge?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -544,7 +514,7 @@ class _DaySection extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    'Today',
+                    context.l10n.today,
                     style: textTheme.labelSmallEmphasized?.copyWith(
                       color: scheme.onPrimary,
                     ),
@@ -552,7 +522,7 @@ class _DaySection extends StatelessWidget {
                 )
               else if (blocks.isNotEmpty)
                 Text(
-                  '${blocks.length} ${blocks.length == 1 ? 'class' : 'classes'}',
+                  context.l10n.classCount(blocks.length),
                   style: textTheme.labelMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -570,8 +540,8 @@ class _DaySection extends StatelessWidget {
                 badge: !isToday
                     ? null
                     : current?.id == blocks[i].id
-                    ? 'Now'
-                    : (minute >= blocks[i].endMinute ? 'Done' : null),
+                    ? ClassBadge.now
+                    : (minute >= blocks[i].endMinute ? ClassBadge.done : null),
                 onTap: () => onEdit(blocks[i]),
               ),
             ],
@@ -608,7 +578,7 @@ class _RestDayRow extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Text(
-            isWeekend ? 'Weekend · Rest day' : 'No classes · Rest day',
+            isWeekend ? context.l10n.weekendRest : context.l10n.noClassesRest,
             style: textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
             ),
@@ -655,14 +625,13 @@ class _EmptyWeek extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            'Your week is wide open',
+            context.l10n.emptyWeekTitle,
             textAlign: TextAlign.center,
             style: textTheme.headlineSmallEmphasized,
           ),
           const SizedBox(height: 8),
           Text(
-            'Add your classes once and the week view and live tracker '
-            'will fill themselves in.',
+            context.l10n.emptyWeekText,
             textAlign: TextAlign.center,
             style: textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
@@ -672,13 +641,13 @@ class _EmptyWeek extends StatelessWidget {
           FilledButton.icon(
             onPressed: onAdd,
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Add first class'),
+            label: Text(context.l10n.addFirstClass),
           ),
           const SizedBox(height: 8),
           TextButton.icon(
             onPressed: onLoadSample,
             icon: const Icon(Icons.auto_awesome_rounded),
-            label: const Text('Load sample week'),
+            label: Text(context.l10n.loadSample),
           ),
         ],
       ),

@@ -1,0 +1,486 @@
+{
+  "@@locale": "en",
+  "navWeek": "Week",
+  "navNow": "Now",
+  "addClass": "Add class",
+  "addFirstClass": "Add first class",
+  "loadSample": "Load sample week",
+  "weekOverview": "Week overview",
+  "weekOptions": "Week options",
+  "loadSampleHint": "Fill the week with {count} example classes.",
+  "@loadSampleHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearAll": "Clear all classes",
+  "clearAllHint": "Remove every class from your schedule.",
+  "clearAllEmpty": "Your schedule is already empty.",
+  "loadSampleTitle": "Load sample week?",
+  "loadSampleMessage": "This replaces your {classes} with {count} example classes.",
+  "@loadSampleMessage": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loadSampleConfirm": "Load sample",
+  "loadSampleDone": "Sample week loaded",
+  "loadSampleFailed": "Could not load the sample week. Try again.",
+  "clearAllTitle": "Clear all classes?",
+  "clearAllMessage": "This removes all {classes} from your week. You can load the sample week again later.",
+  "@clearAllMessage": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  },
+  "clearAllConfirm": "Clear all",
+  "clearAllDone": "Week cleared",
+  "clearAllFailed": "Could not clear the week. Try again.",
+  "classCount": "{count, plural, =1{1 class} other{{count} classes}}",
+  "@classCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@dayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thisWeek": "THIS WEEK",
+  "scheduledTime": "Scheduled time",
+  "schoolDays": "School days",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "weekendRest": "Weekend · Rest day",
+  "noClassesRest": "No classes · Rest day",
+  "emptyWeekTitle": "Your week is wide open",
+  "emptyWeekText": "Add your classes once and the week view and live tracker will fill themselves in.",
+  "cancel": "Cancel",
+  "ok": "OK",
+  "close": "Close",
+  "tryAgain": "Try again",
+  "undo": "Undo",
+  "rightNow": "Right now",
+  "upNext": "Up next",
+  "nothingNext": "Nothing scheduled next.",
+  "noClassesToday": "No classes today. Enjoy the break.",
+  "inClass": "IN CLASS",
+  "timeLeft": "left",
+  "endsAt": "Ends at {time}",
+  "@endsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "classProgress": "Class progress",
+  "breakBefore": "Take a break before {name}.",
+  "@breakBefore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nextClass": "Next: {name} · {time}",
+  "@nextClass": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noneScheduledToday": "No classes scheduled today.",
+  "freeTime": "FREE TIME",
+  "rest": "Rest",
+  "toGo": "to go",
+  "breakProgress": "Break progress",
+  "noClassesYet": "NO CLASSES YET",
+  "emptyNowText": "Add your first class and this tab will show what you are in, how long is left, and what comes next.",
+  "badgeNow": "Now",
+  "badgeNext": "Next",
+  "badgeDone": "Done",
+  "editClass": "Edit class",
+  "deleteClass": "Delete class",
+  "saveChanges": "Save changes",
+  "className": "Class name",
+  "classNameHint": "e.g. {name}",
+  "@classNameHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "day": "Day",
+  "startTime": "Start time",
+  "classStartTime": "Class start time",
+  "ends": "Ends {time}",
+  "@ends": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "duration": "Duration",
+  "shorter": "5 minutes shorter",
+  "longer": "5 minutes longer",
+  "nameMissing": "Give this class a name.",
+  "nameTooLong": "Keep the name under {limit} characters.",
+  "@nameTooLong": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "endsAfterMidnight": "This class ends after midnight. Pick an earlier start or shorter duration.",
+  "overlaps": "Overlaps {name} at {time}. Change the time or day to avoid double booking.",
+  "@overlaps": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "saveFailed": "Could not save the class. Try again.",
+  "deleteFailed": "Could not delete the class. Try again.",
+  "classChanged": "This class changed or was removed. Check your week.",
+  "removed": "{name} removed",
+  "@removed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "slotTaken": "{other} now takes the time of {name}.",
+  "@slotTaken": {
+    "placeholders": {
+      "other": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "weekReplaced": "The week was replaced, so {name} stays removed.",
+  "@weekReplaced": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreFailed": "Could not restore {name}.",
+  "@restoreFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownIn": "in {time}",
+  "@countdownIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownNow": "now",
+  "durationDays": "{days} d",
+  "@durationDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "durationDaysHours": "{days} d {hours} h",
+  "@durationDaysHours": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "weekRangeSameMonth": "{startDate} – {endDay}",
+  "@weekRangeSameMonth": {
+    "placeholders": {
+      "startDay": {
+        "type": "String"
+      },
+      "startDate": {
+        "type": "String"
+      },
+      "endDay": {
+        "type": "String"
+      },
+      "endDate": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectMathematics": "Mathematics",
+  "subjectEnglish": "English",
+  "subjectBiology": "Biology",
+  "subjectHistory": "History",
+  "subjectArt": "Art",
+  "subjectPhysics": "Physics",
+  "subjectSpanish": "Spanish",
+  "subjectComputerScience": "Computer Science",
+  "subjectPhysicalEducation": "Physical Education",
+  "subjectChemistry": "Chemistry",
+  "subjectMusic": "Music",
+  "subjectGeography": "Geography",
+  "settings": "Settings",
+  "language": "Language",
+  "followSystem": "Same as the phone",
+  "settingFailed": "Could not save this setting. It may be lost when the app restarts.",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "colors": "Colors",
+  "paletteTeal": "Teal",
+  "paletteBlue": "Blue",
+  "paletteViolet": "Violet",
+  "paletteRose": "Rose",
+  "paletteOrange": "Orange",
+  "paletteGreen": "Green",
+  "paletteWallpaper": "Wallpaper",
+  "about": "About",
+  "aboutText": "Your school week and the class you are in right now.",
+  "version": "Version {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "copyVersion": "Copy version",
+  "versionCopied": "Version copied",
+  "links": "Links",
+  "sourceCode": "Source code",
+  "developer": "Developer",
+  "licenses": "Open source licenses",
+  "licensesHint": "Classchedule is free software under the MIT license.",
+  "madeWith": "Made with {love} in the Basque Country, Spain",
+  "@madeWith": {
+    "placeholders": {
+      "love": {
+        "type": "String"
+      }
+    }
+  },
+  "love": "love",
+  "linkFailed": "Could not open {url}",
+  "@linkFailed": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "support": "Support the project",
+  "reportBug": "Report a bug",
+  "reportBugHint": "Opens a form on GitHub. You review it before you send it.",
+  "help": "Help",
+  "helpAddQ": "How do I add or change a class?",
+  "helpAddA": "Tap “{addClass}” and enter its name, day, start time and duration. Tap a class to change or delete it.",
+  "@helpAddA": {
+    "placeholders": {
+      "addClass": {
+        "type": "String"
+      }
+    }
+  },
+  "helpSaveQ": "Why can’t I save a class?",
+  "helpSaveA": "It needs a name, it can’t overlap another class, and it has to end by midnight. The message in the editor says which one it is.",
+  "helpUndoQ": "I deleted a class by mistake",
+  "helpUndoA": "Tap “{undo}” in the message that appears after you delete it. That works until you delete another class, or clear or replace the week.",
+  "@helpUndoA": {
+    "placeholders": {
+      "undo": {
+        "type": "String"
+      }
+    }
+  },
+  "helpColorsQ": "Where do the colors and icons come from?",
+  "helpColorsA": "From the name of the class. “{math}” gets a calculator, for example. A name the app does not know gets a book.",
+  "@helpColorsA": {
+    "placeholders": {
+      "math": {
+        "type": "String"
+      }
+    }
+  },
+  "helpClockQ": "How do I switch between 12 and 24 hours?",
+  "helpClockA": "The app uses the time format from the Android settings.",
+  "tutorials": "Tutorials",
+  "tutorialClassTitle": "Create your first class",
+  "tutorialClassSteps": "Tap “{addClass}”.\nType the name and choose the day.\nTap the time to set the start. Set the duration with − and +, or pick one below.\nTap “{addClass}” in the editor.",
+  "@tutorialClassSteps": {
+    "placeholders": {
+      "addClass": {
+        "type": "String"
+      }
+    }
+  },
+  "tutorialClassResult": "The class appears under its day in the Week tab.",
+  "tutorialWeekTitle": "Fill in your whole week",
+  "tutorialWeekSteps": "If you see the sample week, tap the three dots in the Week tab and choose “{clearAll}”.\nAdd each class. A subject you have on three days needs three classes, one per day.\nTap a class to correct it.",
+  "@tutorialWeekSteps": {
+    "placeholders": {
+      "clearAll": {
+        "type": "String"
+      }
+    }
+  },
+  "tutorialWeekResult": "The card on top of the week adds up your classes, hours and school days.",
+  "tutorialNowTitle": "Follow your day",
+  "tutorialNowSteps": "Open the Now tab.\nDuring a class, the large card shows how long is left. Between classes, it counts down to the next one.\nLook under “{upNext}” for the next class, and tap it if you want to change it.",
+  "@tutorialNowSteps": {
+    "placeholders": {
+      "upNext": {
+        "type": "String"
+      }
+    }
+  },
+  "tutorialNowResult": "The countdown updates every second while the tab is open.",
+  "data": "Your data",
+  "cloudBackup": "Cloud backup",
+  "cloudBackupOn": "Android can copy your timetable and settings to your Google account, so a new phone gets them back.",
+  "cloudBackupOff": "Your timetable stays out of the cloud. Android replaces an older copy at its next backup.",
+  "exportData": "Export timetable",
+  "exportHint": "Save your classes to a file.",
+  "exportDone": "Timetable exported",
+  "exportFailed": "Could not write the file. Try another folder.",
+  "importData": "Import timetable",
+  "importHint": "Load classes from an exported file.",
+  "importTitle": "Import this timetable?",
+  "importMessage": "The file has {classes}, and your week has {mine}. “{add}” keeps yours and skips classes whose time is taken. “{replace}” removes yours.",
+  "@importMessage": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      },
+      "add": {
+        "type": "String"
+      },
+      "replace": {
+        "type": "String"
+      }
+    }
+  },
+  "importAdd": "Add",
+  "importReplace": "Replace",
+  "importDone": "Timetable imported",
+  "importSkipped": "Imported. Skipped because their time is taken: {classes}.",
+  "@importSkipped": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  },
+  "importWrongFile": "This is not a Classchedule file. Nothing was changed.",
+  "importNewer": "This file comes from a newer version of the app. Update the app and try again. Nothing was changed.",
+  "importDamaged": "This file is damaged. Nothing was changed.",
+  "importFailed": "Could not import the timetable. Nothing was changed. Try again.",
+  "erase": "Delete all data",
+  "eraseHint": "Your classes and settings on this phone.",
+  "eraseTitle": "Delete all data?",
+  "eraseMessage": "This deletes your classes and settings from this phone. It can’t be undone. Files you exported stay, so export your timetable first if you may need it again.",
+  "eraseConfirm": "Delete",
+  "eraseFailed": "Could not delete everything. Try again.",
+  "helpDataQ": "Where is my timetable stored?",
+  "helpDataA": "On this phone. With “{backup}” on, Android also keeps a copy in your Google account. To move it yourself, use “{export}” and “{import}” in the settings.",
+  "@helpDataA": {
+    "placeholders": {
+      "backup": {
+        "type": "String"
+      },
+      "export": {
+        "type": "String"
+      },
+      "import": {
+        "type": "String"
+      }
+    }
+  },
+  "setupTitle": "Welcome to {app}",
+  "@setupTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "setupText": "Pick what suits you, or tap Start. You can change all of this later in the settings.",
+  "setupWeek": "Your week",
+  "setupSample": "Sample week",
+  "setupSampleHint": "{count} example classes to look around with.",
+  "@setupSampleHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupEmpty": "Empty week",
+  "setupEmptyHint": "Add your own classes right away.",
+  "setupStart": "Start",
+  "setupFailed": "Could not save your week. Try again.",
+  "crashTitle": "Something went wrong here",
+  "crashText": "Your saved classes are not affected. Close the app and open it again. If this comes back, please report it.",
+  "startFailedTitle": "Classchedule could not start",
+  "startFailedText": "It could not read its data on this phone. Nothing was deleted. Try again, or restart the phone.",
+  "damagedTitle": "Some classes could not be read",
+  "damagedText": "The saved timetable is damaged. The classes that could be read are below. The original is kept until you tap “{done}”. Save a copy if you want to send it with a bug report.",
+  "@damagedText": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      }
+    }
+  },
+  "damagedSave": "Save copy",
+  "damagedSaved": "Copy saved",
+  "damagedDone": "Discard original",
+  "privacy": "Privacy",
+  "privacyFile": "PRIVACY.md"
+}

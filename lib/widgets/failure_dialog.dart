@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
+
 /// Says that a change failed. Not a snackbar: that would replace an Undo that
 /// still works.
 Future<void> showFailure(NavigatorState navigator, String message) async {
@@ -11,7 +13,7 @@ Future<void> showFailure(NavigatorState navigator, String message) async {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('OK'),
+          child: Text(context.l10n.ok),
         ),
       ],
     ),
