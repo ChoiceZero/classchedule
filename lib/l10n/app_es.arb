@@ -113,5 +113,18 @@
   "paletteRose": "Rosa",
   "paletteOrange": "Naranja",
   "paletteGreen": "Verde",
-  "paletteWallpaper": "Fondo de pantalla"
+  "paletteWallpaper": "Fondo de pantalla",
+  "about": "Acerca de",
+  "aboutText": "Tu semana de clases y la clase en la que estás ahora.",
+  "version": "Versión {version}",
+  "copyVersion": "Copiar versión",
+  "versionCopied": "Versión copiada",
+  "links": "Enlaces",
+  "sourceCode": "Código fuente",
+  "developer": "Desarrollador",
+  "licenses": "Licencias de código abierto",
+  "licensesHint": "Classchedule es software libre con licencia MIT.",
+  "madeWith": "Hecho con {love} en el País Vasco, España",
+  "love": "amor",
+  "linkFailed": "No se ha podido abrir {url}"
 }

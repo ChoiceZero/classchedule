@@ -1,5 +1,8 @@
 package com.choicezero.classchedule
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -13,16 +16,25 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "info" -> result.success(info())
+                    "open" -> result.success(open(call.arguments as String))
                     else -> result.notImplemented()
                 }
             }
     }
 
     private fun info(): Map<String, Any?> = mapOf(
+        "version" to packageManager.getPackageInfo(packageName, 0).versionName,
         "accent" to if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             getColor(android.R.color.system_accent1_600)
         } else {
             null
         },
     )
+
+    private fun open(url: String): Boolean = try {
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    }
 }

@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app_info.dart';
 import '../l10n/l10n.dart';
 import '../store/schedule_store.dart';
 import '../store/settings_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/failure_dialog.dart';
 import '../widgets/settings_group.dart';
+import 'about_page.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.store, required this.settings});
@@ -35,10 +37,44 @@ class SettingsPage extends StatelessWidget {
                 title: l10n.language,
                 children: [LanguageTile(settings: settings)],
               ),
+              SettingsGroup(
+                title: appName,
+                children: [
+                  _PageTile(
+                    icon: Icons.info_rounded,
+                    title: l10n.about,
+                    page: AboutPage(device: settings.device),
+                  ),
+                ],
+              ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _PageTile extends StatelessWidget {
+  const _PageTile({
+    required this.icon,
+    required this.title,
+    required this.page,
+  });
+
+  final IconData icon;
+  final String title;
+  final Widget page;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(title),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: () =>
+          Navigator.of(context)
+              .push(MaterialPageRoute<void>(builder: (_) => page)),
     );
   }
 }

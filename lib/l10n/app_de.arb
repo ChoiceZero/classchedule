@@ -113,5 +113,18 @@
   "paletteRose": "Rosa",
   "paletteOrange": "Orange",
   "paletteGreen": "Grün",
-  "paletteWallpaper": "Hintergrundbild"
+  "paletteWallpaper": "Hintergrundbild",
+  "about": "Über die App",
+  "aboutText": "Deine Schulwoche und die Stunde, die gerade läuft.",
+  "version": "Version {version}",
+  "copyVersion": "Version kopieren",
+  "versionCopied": "Version kopiert",
+  "links": "Links",
+  "sourceCode": "Quellcode",
+  "developer": "Entwickler",
+  "licenses": "Open-Source-Lizenzen",
+  "licensesHint": "Classchedule ist freie Software unter der MIT-Lizenz.",
+  "madeWith": "Mit {love} gemacht im Baskenland, Spanien",
+  "love": "Liebe",
+  "linkFailed": "{url} konnte nicht geöffnet werden"
 }

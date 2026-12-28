@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:classchedule/app.dart';
+import 'package:classchedule/app_info.dart';
 import 'package:classchedule/models/class_block.dart';
 import 'package:classchedule/models/sample_data.dart';
 import 'package:classchedule/store/schedule_store.dart';
@@ -9,6 +10,7 @@ import 'package:classchedule/store/settings_store.dart';
 import 'package:classchedule/theme/app_theme.dart';
 import 'package:classchedule/util/device.dart';
 import 'package:classchedule/widgets/class_card.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -702,5 +704,44 @@ void main() {
         }
       }
     }
+  });
+
+  testWidgets('About shows the version and opens the links', (tester) async {
+    final opened = <Object?>[];
+    var hasBrowser = true;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('classchedule/device'),
+      (call) async {
+        opened.add(call.arguments);
+        return hasBrowser;
+      },
+    );
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: await makeStore(),
+        settings: SettingsStore(
+          FlakyPrefs(),
+          device: const DeviceInfo(version: '1.2.3'),
+        ),
+        clock: () => DateTime(2026, 12, 24, 16, 20),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('About'), 200);
+    await tester.tap(find.text('About'));
+    await tester.pumpAndSettle();
+    expect(find.text('Version 1.2.3'), findsOneWidget);
+    await tester.tap(find.text('Source code'));
+    await tester.pumpAndSettle();
+    expect(opened, [repositoryUrl]);
+
+    hasBrowser = false;
+    await tester.tap(find.text('Developer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Could not open $developerUrl'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
   });
 }

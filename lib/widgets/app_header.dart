@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app_info.dart';
 import '../l10n/l10n.dart';
 
 /// Logo and app name on top of both tabs, with the way to the settings.
@@ -31,7 +32,7 @@ class AppHeader extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Text(
-            'Classchedule',
+            appName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: textTheme.titleMediumEmphasized?.copyWith(

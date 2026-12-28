@@ -277,5 +277,39 @@
   "paletteRose": "Rose",
   "paletteOrange": "Orange",
   "paletteGreen": "Green",
-  "paletteWallpaper": "Wallpaper"
+  "paletteWallpaper": "Wallpaper",
+  "about": "About",
+  "aboutText": "Your school week and the class you are in right now.",
+  "version": "Version {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "copyVersion": "Copy version",
+  "versionCopied": "Version copied",
+  "links": "Links",
+  "sourceCode": "Source code",
+  "developer": "Developer",
+  "licenses": "Open source licenses",
+  "licensesHint": "Classchedule is free software under the MIT license.",
+  "madeWith": "Made with {love} in the Basque Country, Spain",
+  "@madeWith": {
+    "placeholders": {
+      "love": {
+        "type": "String"
+      }
+    }
+  },
+  "love": "love",
+  "linkFailed": "Could not open {url}",
+  "@linkFailed": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  }
 }

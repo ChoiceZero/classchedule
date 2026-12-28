@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_info.dart';
 import 'l10n/l10n.dart';
 import 'screens/home_shell.dart';
 import 'store/schedule_store.dart';
@@ -28,7 +29,7 @@ class ClasscheduleApp extends StatelessWidget {
         final language = settings.language;
         final seed = settings.seedOf(settings.palette)!;
         return MaterialApp(
-          title: 'Classchedule',
+          title: appName,
           debugShowCheckedModeBanner: false,
           locale: language == null ? null : Locale(language),
           supportedLocales: AppLocalizations.supportedLocales,
