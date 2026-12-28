@@ -489,4 +489,80 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('clearing asks again about a class saved meanwhile', (
+    tester,
+  ) async {
+    final prefs = FlakyPrefs()
+      ..saved[ScheduleStore.storageKey] = encoded([sampleWeek.first]);
+    final store = ScheduleStore(prefs);
+    await store.load();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        clock: () => DateTime(2026, 12, 24, 10, 20),
+      ),
+    );
+    await tester.pump();
+    prefs.gate = Completer();
+    final saving = store.saveClass(sampleWeek.last);
+    await tester.tap(find.byTooltip('Week options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear all classes'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('all 1 class from'), findsOneWidget);
+    await tester.tap(find.text('Clear all'));
+    prefs.gate!.complete();
+    await saving;
+    await tester.pumpAndSettle();
+    expect(find.textContaining('all 2 classes from'), findsOneWidget);
+    expect(store.classes.length, 2);
+    await tester.tap(find.text('Clear all'));
+    await tester.pumpAndSettle();
+    expect(store.classes, isEmpty);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the editor takes no changes while it saves', (tester) async {
+    final prefs = FlakyPrefs();
+    final store = ScheduleStore(prefs);
+    await store.load();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        clock: () => DateTime(2026, 12, 24, 10, 20),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byType(ClassCard).first);
+    await tester.pumpAndSettle();
+    final save = find.widgetWithText(FilledButton, 'Save changes');
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    prefs.gate = Completer();
+    await tester.tap(save);
+    await tester.pump();
+
+    expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
+    for (final chip in tester.widgetList<ChoiceChip>(find.byType(ChoiceChip))) {
+      expect(chip.onSelected, isNull);
+    }
+    for (final button in [
+      find.widgetWithIcon(IconButton, Icons.remove_rounded),
+      find.widgetWithIcon(IconButton, Icons.add_rounded),
+    ]) {
+      expect(tester.widget<IconButton>(button).onPressed, isNull);
+    }
+    final time = find.ancestor(
+      of: find.byIcon(Icons.schedule_rounded),
+      matching: find.bySubtype<OutlinedButton>(),
+    );
+    expect(tester.widget<OutlinedButton>(time).onPressed, isNull);
+
+    prefs.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Edit class'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

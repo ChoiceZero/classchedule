@@ -8,6 +8,7 @@ import '../models/schedule.dart';
 import '../store/schedule_store.dart';
 import '../util/format.dart';
 import '../widgets/class_card.dart';
+import '../widgets/failure_dialog.dart';
 
 class WeekPage extends StatefulWidget {
   const WeekPage({
@@ -171,7 +172,7 @@ class _WeekPageState extends State<WeekPage> {
                   enabled: hasClasses,
                   onTap: () {
                     Navigator.of(sheetContext).pop();
-                    _clearAll(context);
+                    _clearWeek(context, widget.store);
                   },
                 ),
               ],
@@ -181,36 +182,60 @@ class _WeekPageState extends State<WeekPage> {
       },
     );
   }
-
-  Future<void> _clearAll(BuildContext context) async {
-    final count = widget.store.classes.length;
-    if (count == 0) return;
-    final confirmed = await _confirm(
-      context,
-      title: 'Clear all classes?',
-      message:
-          'This removes all $count ${count == 1 ? 'class' : 'classes'} from your week. '
-          'You can load the sample week again later.',
-      confirmLabel: 'Clear all',
-      destructive: true,
-    );
-    if (!confirmed || !context.mounted) return;
-    await _saveAndTell(
-      context,
-      widget.store.clearAll,
-      done: 'Week cleared',
-      failed: 'Could not clear the week. Try again.',
-    );
-  }
 }
 
-bool _loadingSample = false;
+/// Replaces the timetable with the sample week, asking first if that removes
+/// classes.
+Future<void> loadSampleWeek(BuildContext context, ScheduleStore store) {
+  return _replaceWeek(
+    context,
+    store,
+    sampleWeek,
+    title: 'Load sample week?',
+    message: (classes) =>
+        'This replaces your $classes with 26 example classes.',
+    confirmLabel: 'Load sample',
+    done: 'Sample week loaded',
+    failed: 'Could not load the sample week. Try again.',
+  );
+}
 
-/// Replaces the timetable with the sample week and says how it went. Asks first
-/// if that removes classes, and again if the week changed before its turn.
-Future<void> loadSampleWeek(BuildContext context, ScheduleStore store) async {
-  if (_loadingSample) return;
-  _loadingSample = true;
+Future<void> _clearWeek(BuildContext context, ScheduleStore store) {
+  return _replaceWeek(
+    context,
+    store,
+    const [],
+    title: 'Clear all classes?',
+    message: (classes) =>
+        'This removes all $classes from your week. '
+        'You can load the sample week again later.',
+    confirmLabel: 'Clear all',
+    destructive: true,
+    done: 'Week cleared',
+    failed: 'Could not clear the week. Try again.',
+  );
+}
+
+bool _replacing = false;
+
+/// Replaces the timetable with [next] and says how it went. Asks first if that
+/// removes classes, and again if the week changed before its turn.
+Future<void> _replaceWeek(
+  BuildContext context,
+  ScheduleStore store,
+  List<ClassBlock> next, {
+  required String title,
+  required String Function(String classes) message,
+  required String confirmLabel,
+  bool destructive = false,
+  required String done,
+  required String failed,
+}) async {
+  if (_replacing) return;
+  _replacing = true;
+  // The page may be gone by the time the save ends, but not these.
+  final messenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context, rootNavigator: true);
   try {
     while (true) {
       if (!context.mounted) return;
@@ -219,63 +244,30 @@ Future<void> loadSampleWeek(BuildContext context, ScheduleStore store) async {
       if (count > 0) {
         final confirmed = await _confirm(
           context,
-          title: 'Load sample week?',
-          message:
-              'This replaces your $count ${count == 1 ? 'class' : 'classes'} '
-              'with 26 example classes.',
-          confirmLabel: 'Load sample',
+          title: title,
+          message: message('$count ${count == 1 ? 'class' : 'classes'}'),
+          confirmLabel: confirmLabel,
+          destructive: destructive,
         );
-        if (!confirmed || !context.mounted) return;
+        if (!confirmed) return;
       }
       try {
-        await _saveAndTell(
-          context,
-          () => store.replaceAll(sampleWeek, seen: seen),
-          done: 'Sample week loaded',
-          failed: 'Could not load the sample week. Try again.',
-        );
-        return;
+        await store.replaceAll(next, seen: seen);
       } on TimetableChangedException {
         continue;
+      } on ScheduleSaveException {
+        await showFailure(navigator, failed);
+        return;
       }
+      if (!messenger.mounted) return;
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(done)));
+      return;
     }
   } finally {
-    _loadingSample = false;
+    _replacing = false;
   }
-}
-
-Future<void> _saveAndTell(
-  BuildContext context,
-  Future<void> Function() save, {
-  required String done,
-  required String failed,
-}) async {
-  // The page may be gone by the time the save ends, but not these.
-  final messenger = ScaffoldMessenger.of(context);
-  final navigator = Navigator.of(context, rootNavigator: true);
-  try {
-    await save();
-  } on ScheduleSaveException {
-    if (!navigator.mounted) return;
-    // Not a snackbar: that would replace an Undo that still works.
-    await showDialog<void>(
-      context: navigator.context,
-      builder: (dialogContext) => AlertDialog(
-        content: Text(failed),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
-    return;
-  }
-  if (!messenger.mounted) return;
-  messenger
-    ..clearSnackBars()
-    ..showSnackBar(SnackBar(content: Text(done)));
 }
 
 Future<bool> _confirm(

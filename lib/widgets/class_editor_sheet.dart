@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/class_block.dart';
 import '../store/schedule_store.dart';
 import '../util/format.dart';
+import 'failure_dialog.dart';
 
 Future<bool?> showClassEditorSheet(
   BuildContext context, {
@@ -52,7 +53,7 @@ Future<void> _undoDelete(
 }
 
 const String _changedMessage =
-    'This class changed or was removed. Close this and check your week.';
+    'This class changed or was removed. Check your week.';
 
 class ClassEditorSheet extends StatefulWidget {
   const ClassEditorSheet({
@@ -187,7 +188,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
       return;
     }
 
-    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
     final range = formatTimeRangeMinutes(
       context,
       draft.startMinute,
@@ -198,15 +199,15 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     try {
       conflict = await widget.store.saveClass(draft, edited: widget.existing);
     } on TimetableChangedException {
-      _showSaveError(messenger, _changedMessage);
+      _showSaveError(navigator, _changedMessage);
       return;
     } on ScheduleSaveException {
-      _showSaveError(messenger, 'Could not save the class. Try again.');
+      _showSaveError(navigator, 'Could not save the class. Try again.');
       return;
     }
     if (conflict != null) {
       _showSaveError(
-        messenger,
+        navigator,
         'Overlaps ${conflict.name} at $range. '
         'Change the time or day to avoid double booking.',
       );
@@ -218,6 +219,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
   Future<void> _delete() async {
     final existing = widget.existing;
     if (_busy || existing == null) return;
+    final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     // The Undo button outlives this sheet, so it can't use its state.
     final store = widget.store;
@@ -225,10 +227,10 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     try {
       await store.removeClass(existing);
     } on TimetableChangedException {
-      _showSaveError(messenger, _changedMessage);
+      _showSaveError(navigator, _changedMessage);
       return;
     } on ScheduleSaveException {
-      _showSaveError(messenger, 'Could not delete the class. Try again.');
+      _showSaveError(navigator, 'Could not delete the class. Try again.');
       return;
     }
     _close();
@@ -253,13 +255,9 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     }
   }
 
-  void _showSaveError(ScaffoldMessengerState messenger, String message) {
+  void _showSaveError(NavigatorState navigator, String message) {
     final showing = mounted && ModalRoute.of(context)!.isCurrent;
-    if (!showing && messenger.mounted) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(message)));
-    }
+    if (!showing) showFailure(navigator, message);
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -337,6 +335,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
               TextField(
                 controller: _nameController,
                 autofocus: !_isEditing,
+                readOnly: _busy,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.done,
                 maxLength: ClassBlock.maxNameLength,
@@ -361,12 +360,12 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
                     ChoiceChip(
                       label: Text(weekdayShortNames[i]),
                       selected: _day == i + 1,
-                      onSelected: (_) {
-                        setState(() {
-                          _day = i + 1;
-                          _formError = null;
-                        });
-                      },
+                      onSelected: _busy
+                          ? null
+                          : (_) => setState(() {
+                              _day = i + 1;
+                              _formError = null;
+                            }),
                     ),
                 ],
               ),
@@ -428,7 +427,8 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
                   ),
                   IconButton.outlined(
                     tooltip: '5 minutes shorter',
-                    onPressed: _durationMinutes > ClassBlock.minDuration
+                    onPressed:
+                        !_busy && _durationMinutes > ClassBlock.minDuration
                         ? () => _adjustDuration(-5)
                         : null,
                     icon: const Icon(Icons.remove_rounded),
@@ -443,7 +443,8 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
                   ),
                   IconButton.outlined(
                     tooltip: '5 minutes longer',
-                    onPressed: _durationMinutes < ClassBlock.maxDuration
+                    onPressed:
+                        !_busy && _durationMinutes < ClassBlock.maxDuration
                         ? () => _adjustDuration(5)
                         : null,
                     icon: const Icon(Icons.add_rounded),
@@ -459,10 +460,12 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
                     ChoiceChip(
                       label: Text('$preset min'),
                       selected: _durationMinutes == preset,
-                      onSelected: (_) => setState(() {
-                        _durationMinutes = preset;
-                        _formError = null;
-                      }),
+                      onSelected: _busy
+                          ? null
+                          : (_) => setState(() {
+                              _durationMinutes = preset;
+                              _formError = null;
+                            }),
                     ),
                 ],
               ),
