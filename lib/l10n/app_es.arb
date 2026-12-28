@@ -37,7 +37,7 @@
   "close": "Cerrar",
   "tryAgain": "Reintentar",
   "undo": "Deshacer",
-  "rightNow": "Ahora mismo",
+  "rightNow": "Ahora",
   "upNext": "A continuación",
   "nothingNext": "No hay nada más programado.",
   "noClassesToday": "Hoy no hay clases. Disfruta del descanso.",
@@ -100,5 +100,18 @@
   "settings": "Ajustes",
   "language": "Idioma",
   "followSystem": "Igual que el teléfono",
-  "settingFailed": "No se ha podido guardar este ajuste. Puede perderse al reiniciar la app."
+  "settingFailed": "No se ha podido guardar este ajuste. Puede perderse al reiniciar la app.",
+  "appearance": "Apariencia",
+  "theme": "Tema",
+  "themeSystem": "Sistema",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro",
+  "colors": "Colores",
+  "paletteTeal": "Turquesa",
+  "paletteBlue": "Azul",
+  "paletteViolet": "Violeta",
+  "paletteRose": "Rosa",
+  "paletteOrange": "Naranja",
+  "paletteGreen": "Verde",
+  "paletteWallpaper": "Fondo de pantalla"
 }

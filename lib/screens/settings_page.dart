@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/l10n.dart';
 import '../store/schedule_store.dart';
 import '../store/settings_store.dart';
+import '../theme/app_theme.dart';
 import '../widgets/failure_dialog.dart';
 import '../widgets/settings_group.dart';
 
@@ -23,6 +24,13 @@ class SettingsPage extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
             children: [
+              SettingsGroup(
+                title: l10n.appearance,
+                children: [
+                  ThemePicker(settings: settings),
+                  PalettePicker(settings: settings),
+                ],
+              ),
               SettingsGroup(
                 title: l10n.language,
                 children: [LanguageTile(settings: settings)],
@@ -88,6 +96,97 @@ class LanguageTile extends StatelessWidget {
     await saveSetting(
       context,
       settings.setLanguage(code.isEmpty ? null : code),
+    );
+  }
+}
+
+class ThemePicker extends StatelessWidget {
+  const ThemePicker({super.key, required this.settings});
+
+  final SettingsStore settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _PickerRow(
+      title: l10n.theme,
+      children: [
+        for (final (mode, label, icon) in [
+          (ThemeMode.system, l10n.themeSystem, Icons.brightness_auto_rounded),
+          (ThemeMode.light, l10n.themeLight, Icons.light_mode_rounded),
+          (ThemeMode.dark, l10n.themeDark, Icons.dark_mode_rounded),
+        ])
+          ChoiceChip(
+            avatar: Icon(icon),
+            label: Text(label),
+            selected: settings.themeMode == mode,
+            onSelected: (_) =>
+                saveSetting(context, settings.setThemeMode(mode)),
+          ),
+      ],
+    );
+  }
+}
+
+class PalettePicker extends StatelessWidget {
+  const PalettePicker({super.key, required this.settings});
+
+  final SettingsStore settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _PickerRow(
+      title: l10n.colors,
+      children: [
+        for (final palette in settings.palettes)
+          ChoiceChip(
+            avatar: Icon(
+              palette == AppPalette.wallpaper
+                  ? Icons.wallpaper_rounded
+                  : Icons.circle,
+              // The app color of this palette, so it stays readable in the dark.
+              color: ColorScheme.fromSeed(
+                seedColor: settings.seedOf(palette)!,
+                brightness: Theme.of(context).brightness,
+              ).primary,
+            ),
+            label: Text(switch (palette) {
+              AppPalette.teal => l10n.paletteTeal,
+              AppPalette.blue => l10n.paletteBlue,
+              AppPalette.violet => l10n.paletteViolet,
+              AppPalette.rose => l10n.paletteRose,
+              AppPalette.orange => l10n.paletteOrange,
+              AppPalette.green => l10n.paletteGreen,
+              AppPalette.wallpaper => l10n.paletteWallpaper,
+            }),
+            selected: settings.palette == palette,
+            onSelected: (_) =>
+                saveSetting(context, settings.setPalette(palette)),
+          ),
+      ],
+    );
+  }
+}
+
+class _PickerRow extends StatelessWidget {
+  const _PickerRow({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleSmallEmphasized),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 8, children: children),
+        ],
+      ),
     );
   }
 }

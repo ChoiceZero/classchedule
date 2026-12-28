@@ -26,6 +26,7 @@ class ClasscheduleApp extends StatelessWidget {
       listenable: settings,
       builder: (context, _) {
         final language = settings.language;
+        final seed = settings.seedOf(settings.palette)!;
         return MaterialApp(
           title: 'Classchedule',
           debugShowCheckedModeBanner: false,
@@ -35,9 +36,9 @@ class ClasscheduleApp extends StatelessWidget {
             AppLocalizations.delegate,
             ...GlobalMaterialLocalizations.delegates,
           ],
-          theme: buildAppTheme(Brightness.light),
-          darkTheme: buildAppTheme(Brightness.dark),
-          themeMode: ThemeMode.system,
+          theme: buildAppTheme(Brightness.light, seed: seed),
+          darkTheme: buildAppTheme(Brightness.dark, seed: seed),
+          themeMode: settings.themeMode,
           home: HomeShell(store: store, settings: settings, clock: clock),
         );
       },

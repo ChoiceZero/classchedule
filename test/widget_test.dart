@@ -6,6 +6,8 @@ import 'package:classchedule/models/class_block.dart';
 import 'package:classchedule/models/sample_data.dart';
 import 'package:classchedule/store/schedule_store.dart';
 import 'package:classchedule/store/settings_store.dart';
+import 'package:classchedule/theme/app_theme.dart';
+import 'package:classchedule/util/device.dart';
 import 'package:classchedule/widgets/class_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -632,5 +634,73 @@ void main() {
     expect(find.text('26 clases'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('theme and colors can be changed and are kept', (tester) async {
+    final prefs = FlakyPrefs();
+    const device = DeviceInfo(accent: Color(0xFF6750A4));
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: await makeStore(),
+        settings: SettingsStore(prefs, device: device),
+        clock: () => DateTime(2026, 12, 24, 16, 20),
+      ),
+    );
+    await tester.pump();
+    ThemeData theme() => Theme.of(tester.element(find.text('Settings')));
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    final teal = theme().colorScheme.primary;
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(theme().brightness, Brightness.dark);
+    await tester.tap(find.text('Light'));
+    await tester.tap(find.text('Wallpaper'));
+    await tester.pumpAndSettle();
+    expect(theme().colorScheme.primary, isNot(teal));
+
+    // A restored backup can ask for a wallpaper color the phone does not have.
+    final kept = SettingsStore(prefs, device: device);
+    expect(kept.themeMode, ThemeMode.light);
+    expect(kept.palette, AppPalette.wallpaper);
+    expect(SettingsStore(prefs).palette, AppPalette.teal);
+
+    // Without storage the change shows, with a warning.
+    prefs.failing = true;
+    await tester.tap(find.text('Rose'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Could not save this setting'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('text is readable in every palette', () {
+    double contrast(Color a, Color b) {
+      final light = [a.computeLuminance(), b.computeLuminance()]..sort();
+      return (light[1] + 0.05) / (light[0] + 0.05);
+    }
+
+    for (final palette in AppPalette.values) {
+      for (final brightness in Brightness.values) {
+        final colors = buildAppTheme(
+          brightness,
+          seed: palette.seed ?? const Color(0xFFFFFF00),
+        ).colorScheme;
+        for (final (background, text) in [
+          (colors.surface, colors.onSurface),
+          (colors.surfaceContainerHigh, colors.onSurfaceVariant),
+          (colors.surfaceContainerLow, colors.primary),
+          (colors.primary, colors.onPrimary),
+          (colors.primaryContainer, colors.onPrimaryContainer),
+          (colors.secondaryContainer, colors.onSecondaryContainer),
+        ]) {
+          expect(
+            contrast(background, text),
+            greaterThanOrEqualTo(4.5),
+            reason: '$palette $brightness',
+          );
+        }
+      }
+    }
   });
 }

@@ -100,5 +100,18 @@
   "settings": "Einstellungen",
   "language": "Sprache",
   "followSystem": "Wie auf dem Handy",
-  "settingFailed": "Die Einstellung konnte nicht gespeichert werden. Nach einem Neustart ist sie vielleicht weg."
+  "settingFailed": "Die Einstellung konnte nicht gespeichert werden. Nach einem Neustart ist sie vielleicht weg.",
+  "appearance": "Darstellung",
+  "theme": "Design",
+  "themeSystem": "System",
+  "themeLight": "Hell",
+  "themeDark": "Dunkel",
+  "colors": "Farben",
+  "paletteTeal": "Türkis",
+  "paletteBlue": "Blau",
+  "paletteViolet": "Violett",
+  "paletteRose": "Rosa",
+  "paletteOrange": "Orange",
+  "paletteGreen": "Grün",
+  "paletteWallpaper": "Hintergrundbild"
 }

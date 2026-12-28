@@ -264,5 +264,18 @@
   "settings": "Settings",
   "language": "Language",
   "followSystem": "Same as the phone",
-  "settingFailed": "Could not save this setting. It may be lost when the app restarts."
+  "settingFailed": "Could not save this setting. It may be lost when the app restarts.",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "colors": "Colors",
+  "paletteTeal": "Teal",
+  "paletteBlue": "Blue",
+  "paletteViolet": "Violet",
+  "paletteRose": "Rose",
+  "paletteOrange": "Orange",
+  "paletteGreen": "Green",
+  "paletteWallpaper": "Wallpaper"
 }

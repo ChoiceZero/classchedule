@@ -100,5 +100,18 @@
   "settings": "Réglages",
   "language": "Langue",
   "followSystem": "Comme le téléphone",
-  "settingFailed": "Impossible d’enregistrer ce réglage. Il sera peut-être perdu au redémarrage."
+  "settingFailed": "Impossible d’enregistrer ce réglage. Il sera peut-être perdu au redémarrage.",
+  "appearance": "Apparence",
+  "theme": "Thème",
+  "themeSystem": "Système",
+  "themeLight": "Clair",
+  "themeDark": "Sombre",
+  "colors": "Couleurs",
+  "paletteTeal": "Turquoise",
+  "paletteBlue": "Bleu",
+  "paletteViolet": "Violet",
+  "paletteRose": "Rose",
+  "paletteOrange": "Orange",
+  "paletteGreen": "Vert",
+  "paletteWallpaper": "Fond d’écran"
 }

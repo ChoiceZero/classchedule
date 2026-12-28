@@ -37,7 +37,7 @@
   "close": "Fechar",
   "tryAgain": "Tentar novamente",
   "undo": "Anular",
-  "rightNow": "Agora mesmo",
+  "rightNow": "Agora",
   "upNext": "A seguir",
   "nothingNext": "Nada programado a seguir.",
   "noClassesToday": "Hoje não há aulas. Aproveite o descanso.",
@@ -100,5 +100,18 @@
   "settings": "Definições",
   "language": "Idioma",
   "followSystem": "Igual ao telemóvel",
-  "settingFailed": "Não foi possível guardar esta definição. Pode perder-se ao reiniciar a app."
+  "settingFailed": "Não foi possível guardar esta definição. Pode perder-se ao reiniciar a app.",
+  "appearance": "Aspeto",
+  "theme": "Tema",
+  "themeSystem": "Sistema",
+  "themeLight": "Claro",
+  "themeDark": "Escuro",
+  "colors": "Cores",
+  "paletteTeal": "Turquesa",
+  "paletteBlue": "Azul",
+  "paletteViolet": "Violeta",
+  "paletteRose": "Rosa",
+  "paletteOrange": "Laranja",
+  "paletteGreen": "Verde",
+  "paletteWallpaper": "Papel de parede"
 }
