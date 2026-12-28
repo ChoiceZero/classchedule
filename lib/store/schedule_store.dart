@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/class_block.dart';
-import '../models/sample_data.dart';
 import '../models/schedule.dart';
 
 /// Thrown when the timetable could not be written. The change that needed the
@@ -44,17 +43,15 @@ class ScheduleStore extends ChangeNotifier {
 
   bool get isEmpty => _classes.isEmpty;
 
-  /// Loads saved classes. A first launch with no saved value gets the sample
-  /// week; an explicitly emptied timetable stays empty.
+  /// Whether the user has not chosen a first week yet. An emptied timetable is
+  /// not new.
+  bool get isNew => _isNew;
+  bool _isNew = false;
+
   Future<void> load() async {
     final raw = _prefs.getString(storageKey);
-    if (raw == null) {
-      _classes = List.of(sampleWeek);
-      // Without a saved copy the next launch only seeds the sample again.
-      await _write(_classes);
-      return;
-    }
-    _classes = _decode(raw);
+    _isNew = raw == null;
+    if (raw != null) _classes = _decode(raw);
   }
 
   ClassBlock? byId(String id) {
@@ -151,6 +148,7 @@ class ScheduleStore extends ChangeNotifier {
   Future<void> eraseAll() => _inTurn(() async {
     if (!await _prefs.clear()) throw const ScheduleSaveException();
     _classes = const [];
+    _isNew = true;
     _removed.clear();
     notifyListeners();
   });
@@ -167,6 +165,7 @@ class ScheduleStore extends ChangeNotifier {
   Future<void> _commit(List<ClassBlock> next) async {
     if (!await _write(next)) throw const ScheduleSaveException();
     _classes = next;
+    _isNew = false;
     notifyListeners();
   }
 

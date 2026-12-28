@@ -178,5 +178,14 @@
   "eraseConfirm": "Eliminar",
   "eraseFailed": "No se ha podido eliminar todo. Inténtalo de nuevo.",
   "helpDataQ": "¿Dónde se guarda mi horario?",
-  "helpDataA": "En este teléfono. Con «{backup}» activada, Android guarda además una copia en tu cuenta de Google. Para moverlo tú, usa «{export}» e «{import}» en los ajustes."
+  "helpDataA": "En este teléfono. Con «{backup}» activada, Android guarda además una copia en tu cuenta de Google. Para moverlo tú, usa «{export}» e «{import}» en los ajustes.",
+  "setupTitle": "Te damos la bienvenida a {app}",
+  "setupText": "Elige lo que prefieras o toca Empezar. Puedes cambiarlo todo más tarde en los ajustes.",
+  "setupWeek": "Tu semana",
+  "setupSample": "Semana de ejemplo",
+  "setupSampleHint": "{count} clases de ejemplo para probar la app.",
+  "setupEmpty": "Semana vacía",
+  "setupEmptyHint": "Añade tus propias clases desde el principio.",
+  "setupStart": "Empezar",
+  "setupFailed": "No se ha podido guardar tu semana. Inténtalo de nuevo."
 }

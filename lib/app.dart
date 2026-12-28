@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_info.dart';
 import 'l10n/l10n.dart';
 import 'screens/home_shell.dart';
+import 'screens/setup_page.dart';
 import 'store/schedule_store.dart';
 import 'store/settings_store.dart';
 import 'theme/app_theme.dart';
@@ -40,7 +41,12 @@ class ClasscheduleApp extends StatelessWidget {
           theme: buildAppTheme(Brightness.light, seed: seed),
           darkTheme: buildAppTheme(Brightness.dark, seed: seed),
           themeMode: settings.themeMode,
-          home: HomeShell(store: store, settings: settings, clock: clock),
+          home: ListenableBuilder(
+            listenable: store,
+            builder: (context, _) => store.isNew
+                ? SetupPage(store: store, settings: settings)
+                : HomeShell(store: store, settings: settings, clock: clock),
+          ),
         );
       },
     );

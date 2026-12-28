@@ -22,6 +22,7 @@ Future<ScheduleStore> makeStore({String? raw}) async {
   final prefs = await SharedPreferences.getInstance();
   final store = ScheduleStore(prefs);
   await store.load();
+  if (raw == null) await store.replaceAll(sampleWeek);
   return store;
 }
 
@@ -292,7 +293,7 @@ void main() {
   testWidgets('a failed save keeps the timetable and says so', (tester) async {
     final prefs = FlakyPrefs();
     final store = ScheduleStore(prefs);
-    await store.load();
+    await store.replaceAll(sampleWeek);
     await tester.pumpWidget(
       ClasscheduleApp(
         store: store,
@@ -335,7 +336,7 @@ void main() {
   test('a change made during one that fails keeps the saved classes', () async {
     final prefs = FlakyPrefs();
     final store = ScheduleStore(prefs);
-    await store.load();
+    await store.replaceAll(sampleWeek);
     final art = ClassBlock(
       id: 'art',
       name: 'Art',
@@ -370,7 +371,7 @@ void main() {
   test('an Undo queued behind a clear stays out of the cleared week', () async {
     final prefs = FlakyPrefs();
     final store = ScheduleStore(prefs);
-    await store.load();
+    await store.replaceAll(sampleWeek);
     final removed = store.classes.first;
     await store.removeClass(removed);
 
@@ -449,7 +450,7 @@ void main() {
   ) async {
     final prefs = FlakyPrefs();
     final store = ScheduleStore(prefs);
-    await store.load();
+    await store.replaceAll(sampleWeek);
     await tester.pumpWidget(
       ClasscheduleApp(
         store: store,
@@ -482,7 +483,7 @@ void main() {
   ) async {
     final prefs = FlakyPrefs();
     final store = ScheduleStore(prefs);
-    await store.load();
+    await store.replaceAll(sampleWeek);
     await tester.pumpWidget(
       ClasscheduleApp(
         store: store,
@@ -514,7 +515,7 @@ void main() {
   testWidgets('a clear that fails keeps the Undo', (tester) async {
     final prefs = FlakyPrefs();
     final store = ScheduleStore(prefs);
-    await store.load();
+    await store.replaceAll(sampleWeek);
     await tester.pumpWidget(
       ClasscheduleApp(
         store: store,
@@ -588,7 +589,7 @@ void main() {
   testWidgets('the editor takes no changes while it saves', (tester) async {
     final prefs = FlakyPrefs();
     final store = ScheduleStore(prefs);
-    await store.load();
+    await store.replaceAll(sampleWeek);
     await tester.pumpWidget(
       ClasscheduleApp(
         store: store,
@@ -828,7 +829,7 @@ void main() {
     );
     final prefs = FlakyPrefs();
     final store = ScheduleStore(prefs);
-    await store.load();
+    await store.replaceAll(sampleWeek);
     final settings = SettingsStore(prefs);
     await settings.setPalette(AppPalette.rose);
     await tester.pumpWidget(
@@ -861,9 +862,20 @@ void main() {
     expect(store.classes, isEmpty);
     expect(settings.palette, AppPalette.teal);
 
-    // Into an empty week there is nothing to ask.
-    await openFromSettings(tester, 'Import timetable');
+    // Back at the setup, where an import is a first week too.
+    expect(find.text('Welcome to Classchedule'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Import timetable'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Import timetable'));
+    await tester.pumpAndSettle();
     expect(store.classes, sampleWeek);
+    expect(find.text('Week overview'), findsOneWidget);
+    await openFromSettings(tester, 'Import timetable');
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
 
     // Every class is already there.
     await tester.tap(find.text('Import timetable'));
@@ -885,6 +897,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('not a Classchedule file'), findsOneWidget);
     expect(store.classes, hasLength(sampleWeek.length));
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('The first start asks how to begin', (tester) async {
+    final prefs = FlakyPrefs();
+    final store = ScheduleStore(prefs);
+    await store.load();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        settings: SettingsStore(prefs),
+        clock: () => DateTime(2026, 12, 24, 16, 20),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Empty week'));
+    prefs.failing = true;
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Could not save'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    prefs.failing = false;
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your week is wide open'), findsOneWidget);
+
+    // Not asked again.
+    final reloaded = ScheduleStore(prefs);
+    await reloaded.load();
+    expect(reloaded.isNew, isFalse);
 
     await tester.pumpWidget(const SizedBox());
   });

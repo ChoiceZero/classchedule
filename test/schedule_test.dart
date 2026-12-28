@@ -269,17 +269,19 @@ void main() {
       TestWidgetsFlutterBinding.ensureInitialized();
     });
 
-    test('first load seeds the sample week and persists it', () async {
+    test('the timetable is new until a first week is saved', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final store = ScheduleStore(prefs);
       await store.load();
-      expect(store.classes.length, sampleWeek.length);
-      expect(prefs.getString(ScheduleStore.storageKey), isNotNull);
+      expect(store.isNew, isTrue);
+      await store.replaceAll(sampleWeek);
+      expect(store.isNew, isFalse);
 
       final reloaded = ScheduleStore(prefs);
       await reloaded.load();
-      expect(reloaded.classes.length, sampleWeek.length);
+      expect(reloaded.isNew, isFalse);
+      expect(reloaded.classes, sampleWeek);
     });
 
     test('save, remove, restore and reload round trip', () async {

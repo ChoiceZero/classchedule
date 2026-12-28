@@ -178,5 +178,14 @@
   "eraseConfirm": "Löschen",
   "eraseFailed": "Es konnte nicht alles gelöscht werden. Versuche es noch einmal.",
   "helpDataQ": "Wo ist mein Stundenplan gespeichert?",
-  "helpDataA": "Auf diesem Handy. Ist „{backup}“ an, behält Android auch eine Kopie in deinem Google-Konto. Zum Umziehen nutzt du „{export}“ und „{import}“ in den Einstellungen."
+  "helpDataA": "Auf diesem Handy. Ist „{backup}“ an, behält Android auch eine Kopie in deinem Google-Konto. Zum Umziehen nutzt du „{export}“ und „{import}“ in den Einstellungen.",
+  "setupTitle": "Willkommen bei {app}",
+  "setupText": "Wähle, was dir passt, oder tippe auf „Los“. Alles lässt sich später in den Einstellungen ändern.",
+  "setupWeek": "Deine Woche",
+  "setupSample": "Beispielwoche",
+  "setupSampleHint": "{count} Beispielstunden zum Ausprobieren.",
+  "setupEmpty": "Leere Woche",
+  "setupEmptyHint": "Trage gleich deine eigenen Stunden ein.",
+  "setupStart": "Los",
+  "setupFailed": "Deine Woche konnte nicht gespeichert werden. Versuche es noch einmal."
 }

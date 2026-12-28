@@ -178,5 +178,14 @@
   "eraseConfirm": "Supprimer",
   "eraseFailed": "Impossible de tout supprimer. Réessayez.",
   "helpDataQ": "Où est enregistré mon emploi du temps ?",
-  "helpDataA": "Sur ce téléphone. Si « {backup} » est activé, Android en garde aussi une copie dans votre compte Google. Pour le déplacer vous-même, utilisez « {export} » et « {import} » dans les réglages."
+  "helpDataA": "Sur ce téléphone. Si « {backup} » est activé, Android en garde aussi une copie dans votre compte Google. Pour le déplacer vous-même, utilisez « {export} » et « {import} » dans les réglages.",
+  "setupTitle": "Bienvenue dans {app}",
+  "setupText": "Choisissez ce qui vous convient ou touchez Commencer. Tout reste modifiable dans les réglages.",
+  "setupWeek": "Votre semaine",
+  "setupSample": "Semaine d’exemple",
+  "setupSampleHint": "{count} cours d’exemple pour découvrir l’app.",
+  "setupEmpty": "Semaine vide",
+  "setupEmptyHint": "Ajoutez tout de suite vos propres cours.",
+  "setupStart": "Commencer",
+  "setupFailed": "Impossible d’enregistrer votre semaine. Réessayez."
 }

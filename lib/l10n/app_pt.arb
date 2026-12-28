@@ -178,5 +178,14 @@
   "eraseConfirm": "Eliminar",
   "eraseFailed": "Não foi possível eliminar tudo. Tente novamente.",
   "helpDataQ": "Onde fica guardado o meu horário?",
-  "helpDataA": "Neste telemóvel. Com «{backup}» ativada, o Android guarda também uma cópia na sua conta Google. Para o mover, use «{export}» e «{import}» nas definições."
+  "helpDataA": "Neste telemóvel. Com «{backup}» ativada, o Android guarda também uma cópia na sua conta Google. Para o mover, use «{export}» e «{import}» nas definições.",
+  "setupTitle": "Boas-vindas ao {app}",
+  "setupText": "Escolha o que preferir ou toque em Começar. Pode alterar tudo mais tarde nas definições.",
+  "setupWeek": "A sua semana",
+  "setupSample": "Semana de exemplo",
+  "setupSampleHint": "{count} aulas de exemplo para experimentar.",
+  "setupEmpty": "Semana vazia",
+  "setupEmptyHint": "Adicione já as suas próprias aulas.",
+  "setupStart": "Começar",
+  "setupFailed": "Não foi possível guardar a sua semana. Tente novamente."
 }

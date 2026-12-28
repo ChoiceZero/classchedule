@@ -441,5 +441,28 @@
         "type": "String"
       }
     }
-  }
+  },
+  "setupTitle": "Welcome to {app}",
+  "@setupTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "setupText": "Pick what suits you, or tap Start. You can change all of this later in the settings.",
+  "setupWeek": "Your week",
+  "setupSample": "Sample week",
+  "setupSampleHint": "{count} example classes to look around with.",
+  "@setupSampleHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupEmpty": "Empty week",
+  "setupEmptyHint": "Add your own classes right away.",
+  "setupStart": "Start",
+  "setupFailed": "Could not save your week. Try again."
 }
