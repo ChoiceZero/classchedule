@@ -480,5 +480,7 @@
   },
   "damagedSave": "Save copy",
   "damagedSaved": "Copy saved",
-  "damagedDone": "Discard original"
+  "damagedDone": "Discard original",
+  "privacy": "Privacy",
+  "privacyFile": "PRIVACY.md"
 }

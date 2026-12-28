@@ -994,4 +994,23 @@ void main() {
     expect(find.text('Something went wrong here'), findsOneWidget);
     expect(find.text('Try again'), findsNothing);
   });
+
+  testWidgets('Privacy shows the text of the app language', (tester) async {
+    final settings = SettingsStore(FlakyPrefs());
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: await makeStore(),
+        settings: settings,
+        clock: () => DateTime(2026, 12, 24, 16, 20),
+      ),
+    );
+    await tester.pump();
+    await openFromSettings(tester, 'Privacy');
+    expect(find.text('What is stored'), findsOneWidget);
+    await settings.setLanguage('fr');
+    await tester.pumpAndSettle();
+    expect(find.text('Ce qui est enregistré'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
 }

@@ -11,6 +11,7 @@ import '../widgets/link_tile.dart';
 import '../widgets/settings_group.dart';
 import 'about_page.dart';
 import 'help_page.dart';
+import 'privacy_page.dart';
 import 'tutorials_page.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -64,6 +65,11 @@ class SettingsPage extends StatelessWidget {
                     page: const TutorialsPage(),
                   ),
                   ReportBugTile(device: settings.device),
+                  _PageTile(
+                    icon: Icons.privacy_tip_rounded,
+                    title: l10n.privacy,
+                    page: const PrivacyPage(),
+                  ),
                   _PageTile(
                     icon: Icons.info_rounded,
                     title: l10n.about,

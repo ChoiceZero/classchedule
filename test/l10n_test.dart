@@ -57,6 +57,22 @@ void main() {
     }
   });
 
+  test('the privacy text is complete in every language', () {
+    List<bool> parts(String text) => [
+      for (final part in text.split('\n\n')) part.startsWith('## '),
+    ];
+    final english = File('PRIVACY.md').readAsStringSync();
+    for (final language in languageNames.keys) {
+      final l10n = lookupAppLocalizations(Locale(language));
+      final text = File(l10n.privacyFile).readAsStringSync();
+      expect(parts(text), parts(english), reason: language);
+      // It names these rows of the app.
+      for (final row in [l10n.cloudBackup, l10n.reportBug, l10n.erase]) {
+        expect(text, contains(row), reason: language);
+      }
+    }
+  });
+
   test('the sample week has the same colors in every language', () {
     for (final language in languageNames.keys) {
       final week = sampleWeekIn(lookupAppLocalizations(Locale(language)));

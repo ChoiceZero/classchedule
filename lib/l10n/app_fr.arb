@@ -196,5 +196,7 @@
   "damagedText": "L’emploi du temps enregistré est endommagé. Les cours lisibles sont ci-dessous. L’original est gardé jusqu’à ce que vous touchiez « {done} ». Enregistrez une copie si vous voulez la joindre à un signalement.",
   "damagedSave": "Enregistrer une copie",
   "damagedSaved": "Copie enregistrée",
-  "damagedDone": "Supprimer l’original"
+  "damagedDone": "Supprimer l’original",
+  "privacy": "Confidentialité",
+  "privacyFile": "assets/privacy/fr.md"
 }

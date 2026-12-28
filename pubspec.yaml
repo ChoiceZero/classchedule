@@ -27,6 +27,8 @@ flutter:
   generate: true
   assets:
     - LICENSE
+    - PRIVACY.md
+    - assets/privacy/
     - assets/icon.png
 
 flutter_launcher_icons:

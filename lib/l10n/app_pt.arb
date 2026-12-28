@@ -196,5 +196,7 @@
   "damagedText": "O horário guardado está danificado. As aulas que foi possível ler estão abaixo. O original é mantido até tocar em «{done}». Guarde uma cópia se a quiser enviar com um relatório de erro.",
   "damagedSave": "Guardar cópia",
   "damagedSaved": "Cópia guardada",
-  "damagedDone": "Descartar original"
+  "damagedDone": "Descartar original",
+  "privacy": "Privacidade",
+  "privacyFile": "assets/privacy/pt.md"
 }

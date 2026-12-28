@@ -196,5 +196,7 @@
   "damagedText": "Der gespeicherte Stundenplan ist beschädigt. Die lesbaren Stunden stehen unten. Das Original bleibt erhalten, bis du auf „{done}“ tippst. Speichere eine Kopie, wenn du sie mit einem Fehlerbericht senden möchtest.",
   "damagedSave": "Kopie speichern",
   "damagedSaved": "Kopie gespeichert",
-  "damagedDone": "Original verwerfen"
+  "damagedDone": "Original verwerfen",
+  "privacy": "Datenschutz",
+  "privacyFile": "assets/privacy/de.md"
 }

@@ -196,5 +196,7 @@
   "damagedText": "El horario guardado está dañado. Abajo están las clases que se han podido leer. El original se conserva hasta que toques «{done}». Guarda una copia si quieres enviarla con un informe de error.",
   "damagedSave": "Guardar copia",
   "damagedSaved": "Copia guardada",
-  "damagedDone": "Descartar original"
+  "damagedDone": "Descartar original",
+  "privacy": "Privacidad",
+  "privacyFile": "assets/privacy/es.md"
 }
