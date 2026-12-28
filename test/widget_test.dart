@@ -5,6 +5,7 @@ import 'package:classchedule/app.dart';
 import 'package:classchedule/models/class_block.dart';
 import 'package:classchedule/models/sample_data.dart';
 import 'package:classchedule/store/schedule_store.dart';
+import 'package:classchedule/store/settings_store.dart';
 import 'package:classchedule/widgets/class_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,7 +54,13 @@ void main() {
     // Thursday, Dec 24 2026, 10:20 — Physics 10:00–10:50 is in progress.
     DateTime clock() => DateTime(2026, 12, 24, 10, 20);
 
-    await tester.pumpWidget(ClasscheduleApp(store: store, clock: clock));
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        settings: SettingsStore(FlakyPrefs()),
+        clock: clock,
+      ),
+    );
     await tester.pump();
 
     expect(find.text('Week overview'), findsOneWidget);
@@ -87,7 +94,13 @@ void main() {
     // 10:55 — Physics ended at 10:50, Mathematics starts at 11:00.
     DateTime clock() => DateTime(2026, 12, 24, 10, 55);
 
-    await tester.pumpWidget(ClasscheduleApp(store: store, clock: clock));
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        settings: SettingsStore(FlakyPrefs()),
+        clock: clock,
+      ),
+    );
     await tester.pump();
     await tester.tap(find.byIcon(Icons.play_circle_rounded));
     await tester.pump();
@@ -108,7 +121,13 @@ void main() {
     final store = await makeStore(raw: '[]');
     DateTime clock() => DateTime(2026, 12, 24, 10, 20);
 
-    await tester.pumpWidget(ClasscheduleApp(store: store, clock: clock));
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        settings: SettingsStore(FlakyPrefs()),
+        clock: clock,
+      ),
+    );
     await tester.pump();
 
     expect(find.text('Your week is wide open'), findsOneWidget);
@@ -146,7 +165,13 @@ void main() {
     final store = await makeStore();
     DateTime clock() => DateTime(2026, 12, 24, 10, 20);
 
-    await tester.pumpWidget(ClasscheduleApp(store: store, clock: clock));
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        settings: SettingsStore(FlakyPrefs()),
+        clock: clock,
+      ),
+    );
     await tester.pump();
 
     // First card is Monday Mathematics 08:00–08:50.
@@ -174,7 +199,13 @@ void main() {
   testWidgets('week overview moves on by itself', (tester) async {
     final store = await makeStore();
     var now = DateTime(2026, 12, 24, 23, 59, 30);
-    await tester.pumpWidget(ClasscheduleApp(store: store, clock: () => now));
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        settings: SettingsStore(FlakyPrefs()),
+        clock: () => now,
+      ),
+    );
     await tester.pump();
     Finder today(String date) => find.descendant(
       of: find.ancestor(of: find.text('Today'), matching: find.byType(Row)),
@@ -204,6 +235,7 @@ void main() {
     await tester.pumpWidget(
       ClasscheduleApp(
         store: store,
+        settings: SettingsStore(FlakyPrefs()),
         clock: () => DateTime(2026, 12, 24, 10, 20),
       ),
     );
@@ -222,6 +254,7 @@ void main() {
     await tester.pumpWidget(
       ClasscheduleApp(
         store: store,
+        settings: SettingsStore(FlakyPrefs()),
         clock: () => DateTime(2026, 12, 24, 10, 20),
       ),
     );
@@ -241,6 +274,7 @@ void main() {
     await tester.pumpWidget(
       ClasscheduleApp(
         store: store,
+        settings: SettingsStore(FlakyPrefs()),
         clock: () => DateTime(2026, 12, 24, 10, 20),
       ),
     );
@@ -364,6 +398,7 @@ void main() {
     await tester.pumpWidget(
       ClasscheduleApp(
         store: store,
+        settings: SettingsStore(FlakyPrefs()),
         clock: () => DateTime(2026, 12, 24, 10, 20),
       ),
     );
@@ -396,6 +431,7 @@ void main() {
     await tester.pumpWidget(
       ClasscheduleApp(
         store: store,
+        settings: SettingsStore(FlakyPrefs()),
         clock: () => DateTime(2026, 12, 24, 10, 20),
       ),
     );
@@ -428,6 +464,7 @@ void main() {
     await tester.pumpWidget(
       ClasscheduleApp(
         store: store,
+        settings: SettingsStore(FlakyPrefs()),
         clock: () => DateTime(2026, 12, 24, 10, 20),
       ),
     );
@@ -459,6 +496,7 @@ void main() {
     await tester.pumpWidget(
       ClasscheduleApp(
         store: store,
+        settings: SettingsStore(FlakyPrefs()),
         clock: () => DateTime(2026, 12, 24, 10, 20),
       ),
     );
@@ -500,6 +538,7 @@ void main() {
     await tester.pumpWidget(
       ClasscheduleApp(
         store: store,
+        settings: SettingsStore(FlakyPrefs()),
         clock: () => DateTime(2026, 12, 24, 10, 20),
       ),
     );
@@ -531,6 +570,7 @@ void main() {
     await tester.pumpWidget(
       ClasscheduleApp(
         store: store,
+        settings: SettingsStore(FlakyPrefs()),
         clock: () => DateTime(2026, 12, 24, 10, 20),
       ),
     );
@@ -563,6 +603,34 @@ void main() {
     prefs.gate!.complete();
     await tester.pumpAndSettle();
     expect(find.text('Edit class'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the language can be changed and is kept', (tester) async {
+    final prefs = FlakyPrefs();
+    final store = await makeStore();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        settings: SettingsStore(prefs),
+        clock: () => DateTime(2026, 12, 24, 16, 20),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.translate_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Español'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ajustes'), findsOneWidget);
+    expect(SettingsStore(prefs).language, 'es');
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('21 – 27 dic'), findsOneWidget);
+    expect(find.text('26 clases'), findsOneWidget);
+
     await tester.pumpWidget(const SizedBox());
   });
 }

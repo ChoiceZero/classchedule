@@ -1,0 +1,268 @@
+{
+  "@@locale": "en",
+  "navWeek": "Week",
+  "navNow": "Now",
+  "addClass": "Add class",
+  "addFirstClass": "Add first class",
+  "loadSample": "Load sample week",
+  "weekOverview": "Week overview",
+  "weekOptions": "Week options",
+  "loadSampleHint": "Fill the week with {count} example classes.",
+  "@loadSampleHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearAll": "Clear all classes",
+  "clearAllHint": "Remove every class from your schedule.",
+  "clearAllEmpty": "Your schedule is already empty.",
+  "loadSampleTitle": "Load sample week?",
+  "loadSampleMessage": "This replaces your {classes} with {count} example classes.",
+  "@loadSampleMessage": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loadSampleConfirm": "Load sample",
+  "loadSampleDone": "Sample week loaded",
+  "loadSampleFailed": "Could not load the sample week. Try again.",
+  "clearAllTitle": "Clear all classes?",
+  "clearAllMessage": "This removes all {classes} from your week. You can load the sample week again later.",
+  "@clearAllMessage": {
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  },
+  "clearAllConfirm": "Clear all",
+  "clearAllDone": "Week cleared",
+  "clearAllFailed": "Could not clear the week. Try again.",
+  "classCount": "{count, plural, =1{1 class} other{{count} classes}}",
+  "@classCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@dayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thisWeek": "THIS WEEK",
+  "scheduledTime": "Scheduled time",
+  "schoolDays": "School days",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "weekendRest": "Weekend · Rest day",
+  "noClassesRest": "No classes · Rest day",
+  "emptyWeekTitle": "Your week is wide open",
+  "emptyWeekText": "Add your classes once and the week view and live tracker will fill themselves in.",
+  "cancel": "Cancel",
+  "ok": "OK",
+  "close": "Close",
+  "tryAgain": "Try again",
+  "undo": "Undo",
+  "rightNow": "Right now",
+  "upNext": "Up next",
+  "nothingNext": "Nothing scheduled next.",
+  "noClassesToday": "No classes today. Enjoy the break.",
+  "inClass": "IN CLASS",
+  "timeLeft": "left",
+  "endsAt": "Ends at {time}",
+  "@endsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "classProgress": "Class progress",
+  "breakBefore": "Take a break before {name}.",
+  "@breakBefore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nextClass": "Next: {name} · {time}",
+  "@nextClass": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noneScheduledToday": "No classes scheduled today.",
+  "freeTime": "FREE TIME",
+  "rest": "Rest",
+  "toGo": "to go",
+  "breakProgress": "Break progress",
+  "noClassesYet": "NO CLASSES YET",
+  "emptyNowText": "Add your first class and this tab will show what you are in, how long is left, and what comes next.",
+  "badgeNow": "Now",
+  "badgeNext": "Next",
+  "badgeDone": "Done",
+  "editClass": "Edit class",
+  "deleteClass": "Delete class",
+  "saveChanges": "Save changes",
+  "className": "Class name",
+  "classNameHint": "e.g. {name}",
+  "@classNameHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "day": "Day",
+  "startTime": "Start time",
+  "classStartTime": "Class start time",
+  "ends": "Ends {time}",
+  "@ends": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "duration": "Duration",
+  "shorter": "5 minutes shorter",
+  "longer": "5 minutes longer",
+  "nameMissing": "Give this class a name.",
+  "nameTooLong": "Keep the name under {limit} characters.",
+  "@nameTooLong": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "endsAfterMidnight": "This class ends after midnight. Pick an earlier start or shorter duration.",
+  "overlaps": "Overlaps {name} at {time}. Change the time or day to avoid double booking.",
+  "@overlaps": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "saveFailed": "Could not save the class. Try again.",
+  "deleteFailed": "Could not delete the class. Try again.",
+  "classChanged": "This class changed or was removed. Check your week.",
+  "removed": "{name} removed",
+  "@removed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "slotTaken": "{other} now takes the time of {name}.",
+  "@slotTaken": {
+    "placeholders": {
+      "other": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "weekReplaced": "The week was replaced, so {name} stays removed.",
+  "@weekReplaced": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreFailed": "Could not restore {name}.",
+  "@restoreFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownIn": "in {time}",
+  "@countdownIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownNow": "now",
+  "durationDays": "{days} d",
+  "@durationDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "durationDaysHours": "{days} d {hours} h",
+  "@durationDaysHours": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "weekRangeSameMonth": "{startDate} – {endDay}",
+  "@weekRangeSameMonth": {
+    "placeholders": {
+      "startDay": {
+        "type": "String"
+      },
+      "startDate": {
+        "type": "String"
+      },
+      "endDay": {
+        "type": "String"
+      },
+      "endDate": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectMathematics": "Mathematics",
+  "subjectEnglish": "English",
+  "subjectBiology": "Biology",
+  "subjectHistory": "History",
+  "subjectArt": "Art",
+  "subjectPhysics": "Physics",
+  "subjectSpanish": "Spanish",
+  "subjectComputerScience": "Computer Science",
+  "subjectPhysicalEducation": "Physical Education",
+  "subjectChemistry": "Chemistry",
+  "subjectMusic": "Music",
+  "subjectGeography": "Geography",
+  "settings": "Settings",
+  "language": "Language",
+  "followSystem": "Same as the phone",
+  "settingFailed": "Could not save this setting. It may be lost when the app restarts."
+}

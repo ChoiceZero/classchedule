@@ -1,0 +1,57 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:classchedule/l10n/l10n.dart';
+import 'package:classchedule/models/sample_data.dart';
+import 'package:classchedule/theme/subject_style.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Map<String, dynamic> arb(String language) =>
+    jsonDecode(File('lib/l10n/app_$language.arb').readAsStringSync())
+        as Map<String, dynamic>;
+
+void main() {
+  final placeholder = RegExp(r'\{(\w+)[,}]');
+  Set<String> placeholders(Object? message) => {
+    for (final match in placeholder.allMatches(message! as String)) match[1]!,
+  };
+
+  test('every language has the same messages and placeholders', () {
+    final english = arb('en')..removeWhere((key, _) => key.startsWith('@'));
+    expect(
+      languageNames.keys,
+      unorderedEquals([
+        for (final locale in AppLocalizations.supportedLocales)
+          locale.languageCode,
+      ]),
+    );
+    for (final language in languageNames.keys) {
+      final messages = arb(language)
+        ..removeWhere((key, _) => key.startsWith('@'));
+      expect(messages.keys.toSet(), english.keys.toSet(), reason: language);
+      for (final key in english.keys) {
+        // Each language picks the parts that suit its order of day and month.
+        if (key == 'weekRangeSameMonth') continue;
+        expect(
+          placeholders(messages[key]),
+          placeholders(english[key]),
+          reason: '$language $key',
+        );
+      }
+    }
+  });
+
+  test('the sample week has the same colors in every language', () {
+    for (final language in languageNames.keys) {
+      final week = sampleWeekIn(lookupAppLocalizations(Locale(language)));
+      for (var i = 0; i < week.length; i++) {
+        expect(
+          styleForSubject(week[i].name, Brightness.light).icon,
+          styleForSubject(sampleWeek[i].name, Brightness.light).icon,
+          reason: '$language ${week[i].name}',
+        );
+      }
+    }
+  });
+}

@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../models/class_block.dart';
 import '../models/schedule.dart';
 import '../store/schedule_store.dart';
 import '../theme/subject_style.dart';
 import '../util/format.dart';
+import '../widgets/app_header.dart';
 import '../widgets/class_card.dart';
 import '../widgets/wavy_progress.dart';
 import 'week_page.dart';
@@ -16,12 +18,14 @@ class NowPage extends StatefulWidget {
     super.key,
     required this.store,
     required this.clock,
+    required this.onOpenSettings,
     required this.onAddClass,
     required this.onEditClass,
   });
 
   final ScheduleStore store;
   final DateTime Function() clock;
+  final VoidCallback onOpenSettings;
   final VoidCallback onAddClass;
   final ValueChanged<ClassBlock> onEditClass;
 
@@ -58,13 +62,19 @@ class _NowPageState extends State<NowPage> {
         final classes = widget.store.classes;
         final status = ScheduleStatus.at(classes, now);
         final todayBlocks = classesOnDay(classes, now.weekday);
-        final clockLabel = formatClockValue(now, use24Hour: use24);
+        final clockLabel = formatClockValue(
+          context.l10n,
+          now,
+          use24Hour: use24,
+        );
 
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 148),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              AppHeader(onOpenSettings: widget.onOpenSettings),
+              const SizedBox(height: 20),
               Row(
                 children: [
                   Expanded(
@@ -72,12 +82,12 @@ class _NowPageState extends State<NowPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Right now',
+                          context.l10n.rightNow,
                           style: textTheme.headlineLargeEmphasized,
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          formatLongDate(now),
+                          formatLongDate(context.l10n, now),
                           style: textTheme.titleMedium?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
@@ -127,7 +137,10 @@ class _NowPageState extends State<NowPage> {
                 else
                   _RestHero(status: status),
                 const SizedBox(height: 26),
-                Text('Up next', style: textTheme.titleLargeEmphasized),
+                Text(
+                  context.l10n.upNext,
+                  style: textTheme.titleLargeEmphasized,
+                ),
                 const SizedBox(height: 12),
                 if (status.next != null && status.nextStart != null)
                   _UpNextCard(
@@ -139,15 +152,15 @@ class _NowPageState extends State<NowPage> {
                 else
                   _SoftNote(
                     icon: Icons.check_circle_rounded,
-                    text: 'Nothing scheduled next.',
+                    text: context.l10n.nothingNext,
                   ),
                 const SizedBox(height: 26),
-                Text('Today', style: textTheme.titleLargeEmphasized),
+                Text(context.l10n.today, style: textTheme.titleLargeEmphasized),
                 const SizedBox(height: 12),
                 if (todayBlocks.isEmpty)
                   _SoftNote(
                     icon: Icons.local_cafe_rounded,
-                    text: 'No classes today. Enjoy the break.',
+                    text: context.l10n.noClassesToday,
                   )
                 else
                   _TodayList(
@@ -189,6 +202,7 @@ class _ActiveClassHero extends StatelessWidget {
     final end = status.currentEnd!;
     final use24 = uses24HourClock(context);
     final endLabel = formatTimeValue(
+      context.l10n,
       end.hour * 60 + end.minute,
       use24Hour: use24,
     );
@@ -214,7 +228,7 @@ class _ActiveClassHero extends StatelessWidget {
                     Icon(Icons.bolt_rounded, size: 18, color: scheme.onPrimary),
                     const SizedBox(width: 6),
                     Text(
-                      'IN CLASS',
+                      context.l10n.inClass,
                       style: textTheme.labelSmallEmphasized?.copyWith(
                         color: scheme.onPrimary,
                         letterSpacing: 1.2,
@@ -255,7 +269,7 @@ class _ActiveClassHero extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        formatRemaining(remaining),
+                        formatRemaining(context.l10n, remaining),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.displaySmallEmphasized?.copyWith(
@@ -267,7 +281,7 @@ class _ActiveClassHero extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
                       child: Text(
-                        'left',
+                        context.l10n.timeLeft,
                         style: textTheme.titleMediumEmphasized?.copyWith(
                           color: scheme.onPrimary.withValues(alpha: 0.9),
                         ),
@@ -277,7 +291,7 @@ class _ActiveClassHero extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Ends at $endLabel',
+                  context.l10n.endsAt(endLabel),
                   style: textTheme.bodySmall?.copyWith(
                     color: scheme.onPrimary.withValues(alpha: 0.8),
                   ),
@@ -287,7 +301,7 @@ class _ActiveClassHero extends StatelessWidget {
                   progress: status.progress,
                   color: scheme.onPrimary,
                   trackColor: scheme.onPrimary.withValues(alpha: 0.28),
-                  semanticLabel: 'Class progress',
+                  semanticLabel: context.l10n.classProgress,
                 ),
               ],
             ),
@@ -322,17 +336,18 @@ class _RestHero extends StatelessWidget {
     final remainingRest = status.remainingRest;
     final use24 = uses24HourClock(context);
     final fg = scheme.onSecondaryContainer;
+    final l10n = context.l10n;
 
     final String helper;
     final String? nextLabel;
     if (next != null && nextStart != null) {
-      helper = 'Take a break before ${next.name}.';
+      helper = l10n.breakBefore(next.name);
       final startLabel =
-          '${formatDayLabel(status.now, nextStart)}, '
-          '${formatTimeValue(nextStart.hour * 60 + nextStart.minute, use24Hour: use24)}';
-      nextLabel = 'Next: ${next.name} · $startLabel';
+          '${formatDayLabel(l10n, status.now, nextStart)}, '
+          '${formatTimeValue(l10n, nextStart.hour * 60 + nextStart.minute, use24Hour: use24)}';
+      nextLabel = l10n.nextClass(next.name, startLabel);
     } else {
-      helper = 'No classes scheduled today.';
+      helper = l10n.noneScheduledToday;
       nextLabel = null;
     }
 
@@ -357,7 +372,7 @@ class _RestHero extends StatelessWidget {
                     Icon(Icons.local_cafe_rounded, size: 18, color: fg),
                     const SizedBox(width: 6),
                     Text(
-                      'FREE TIME',
+                      l10n.freeTime,
                       style: textTheme.labelSmallEmphasized?.copyWith(
                         color: fg,
                         letterSpacing: 1.2,
@@ -383,7 +398,7 @@ class _RestHero extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Rest',
+                  l10n.rest,
                   style: textTheme.headlineMediumEmphasized?.copyWith(
                     color: fg,
                   ),
@@ -402,7 +417,7 @@ class _RestHero extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          formatRemaining(remainingRest),
+                          formatRemaining(l10n, remainingRest),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.displaySmallEmphasized?.copyWith(
@@ -414,7 +429,7 @@ class _RestHero extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 6),
                         child: Text(
-                          'to go',
+                          l10n.toGo,
                           style: textTheme.titleMediumEmphasized?.copyWith(
                             color: fg.withValues(alpha: 0.9),
                           ),
@@ -438,7 +453,7 @@ class _RestHero extends StatelessWidget {
                     progress: status.progress,
                     color: fg,
                     trackColor: fg.withValues(alpha: 0.22),
-                    semanticLabel: 'Break progress',
+                    semanticLabel: l10n.breakProgress,
                   ),
                 ],
               ],
@@ -505,14 +520,17 @@ class _EmptyHero extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'NO CLASSES YET',
+                      context.l10n.noClassesYet,
                       style: textTheme.labelSmallEmphasized?.copyWith(
                         color: scheme.onSurfaceVariant,
                         letterSpacing: 1.2,
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text('Rest', style: textTheme.headlineMediumEmphasized),
+                    Text(
+                      context.l10n.rest,
+                      style: textTheme.headlineMediumEmphasized,
+                    ),
                   ],
                 ),
               ),
@@ -520,8 +538,7 @@ class _EmptyHero extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'Add your first class and this tab will show what you are in, '
-            'how long is left, and what comes next.',
+            context.l10n.emptyNowText,
             style: textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
             ),
@@ -530,13 +547,13 @@ class _EmptyHero extends StatelessWidget {
           FilledButton.icon(
             onPressed: onAdd,
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Add first class'),
+            label: Text(context.l10n.addFirstClass),
           ),
           const SizedBox(height: 6),
           TextButton.icon(
             onPressed: onLoadSample,
             icon: const Icon(Icons.auto_awesome_rounded),
-            label: const Text('Load sample week'),
+            label: Text(context.l10n.loadSample),
           ),
         ],
       ),
@@ -595,8 +612,8 @@ class _UpNextCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${formatDayLabel(now, start)} · '
-                      '${formatTimeValue(start.hour * 60 + start.minute, use24Hour: uses24HourClock(context))}',
+                      '${formatDayLabel(context.l10n, now, start)} · '
+                      '${formatTimeValue(context.l10n, start.hour * 60 + start.minute, use24Hour: uses24HourClock(context))}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.labelMedium?.copyWith(
@@ -628,7 +645,7 @@ class _UpNextCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      formatCountdown(wait),
+                      formatCountdown(context.l10n, wait),
                       style: textTheme.labelSmallEmphasized?.copyWith(
                         color: scheme.onSecondaryContainer,
                       ),
@@ -770,13 +787,13 @@ class _TodayRow extends StatelessWidget {
               const SizedBox(width: 8),
               if (isNow)
                 _StatusPill(
-                  label: 'Now',
+                  label: context.l10n.badgeNow,
                   background: scheme.primary,
                   foreground: scheme.onPrimary,
                 )
               else if (isNext)
                 _StatusPill(
-                  label: 'Next',
+                  label: context.l10n.badgeNext,
                   background: scheme.secondaryContainer,
                   foreground: scheme.onSecondaryContainer,
                 )

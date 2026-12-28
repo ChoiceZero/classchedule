@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../models/class_block.dart';
 import '../store/schedule_store.dart';
 import '../util/format.dart';
@@ -26,6 +27,7 @@ Future<bool?> showClassEditorSheet(
 }
 
 Future<void> _undoDelete(
+  AppLocalizations l10n,
   ScheduleStore store,
   ScaffoldMessengerState messenger,
   ClassBlock removed,
@@ -35,15 +37,15 @@ Future<void> _undoDelete(
   try {
     final conflict = await store.restoreClass(removed);
     if (conflict != null) {
-      problem = '${conflict.name} now takes the time of ${removed.name}.';
+      problem = l10n.slotTaken(conflict.name, removed.name);
     }
   } on TimetableChangedException {
-    problem = 'The week was replaced, so ${removed.name} stays removed.';
+    problem = l10n.weekReplaced(removed.name);
   } on ScheduleSaveException {
-    problem = 'Could not restore ${removed.name}.';
+    problem = l10n.restoreFailed(removed.name);
     action = SnackBarAction(
-      label: 'Try again',
-      onPressed: () => _undoDelete(store, messenger, removed),
+      label: l10n.tryAgain,
+      onPressed: () => _undoDelete(l10n, store, messenger, removed),
     );
   }
   if (problem == null || !messenger.mounted) return;
@@ -51,9 +53,6 @@ Future<void> _undoDelete(
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(problem), action: action));
 }
-
-const String _changedMessage =
-    'This class changed or was removed. Check your week.';
 
 class ClassEditorSheet extends StatefulWidget {
   const ClassEditorSheet({
@@ -135,7 +134,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     final picked = await showTimePicker(
       context: context,
       initialTime: initial,
-      helpText: 'Class start time',
+      helpText: context.l10n.classStartTime,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(alwaysUse24HourFormat: uses24HourClock(context)),
@@ -163,18 +162,18 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
 
   Future<void> _save() async {
     if (_busy) return;
+    final l10n = context.l10n;
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       setState(() {
-        _nameError = 'Give this class a name.';
+        _nameError = l10n.nameMissing;
         _formError = null;
       });
       return;
     }
     if (name.length > ClassBlock.maxNameLength) {
       setState(() {
-        _nameError =
-            'Keep the name under ${ClassBlock.maxNameLength} characters.';
+        _nameError = l10n.nameTooLong(ClassBlock.maxNameLength);
         _formError = null;
       });
       return;
@@ -183,7 +182,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     if (draft.endMinute > ClassBlock.minutesPerDay) {
       setState(() {
         _nameError = null;
-        _formError = 'This class ends after midnight. Pick an earlier start or shorter duration.';
+        _formError = l10n.endsAfterMidnight;
       });
       return;
     }
@@ -199,18 +198,14 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     try {
       conflict = await widget.store.saveClass(draft, edited: widget.existing);
     } on TimetableChangedException {
-      _showSaveError(navigator, _changedMessage);
+      _showSaveError(navigator, l10n.classChanged);
       return;
     } on ScheduleSaveException {
-      _showSaveError(navigator, 'Could not save the class. Try again.');
+      _showSaveError(navigator, l10n.saveFailed);
       return;
     }
     if (conflict != null) {
-      _showSaveError(
-        navigator,
-        'Overlaps ${conflict.name} at $range. '
-        'Change the time or day to avoid double booking.',
-      );
+      _showSaveError(navigator, l10n.overlaps(conflict.name, range));
       return;
     }
     _close();
@@ -219,6 +214,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
   Future<void> _delete() async {
     final existing = widget.existing;
     if (_busy || existing == null) return;
+    final l10n = context.l10n;
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     // The Undo button outlives this sheet, so it can't use its state.
@@ -227,10 +223,10 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     try {
       await store.removeClass(existing);
     } on TimetableChangedException {
-      _showSaveError(navigator, _changedMessage);
+      _showSaveError(navigator, l10n.classChanged);
       return;
     } on ScheduleSaveException {
-      _showSaveError(navigator, 'Could not delete the class. Try again.');
+      _showSaveError(navigator, l10n.deleteFailed);
       return;
     }
     _close();
@@ -239,10 +235,10 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('${existing.name} removed'),
+          content: Text(l10n.removed(existing.name)),
           action: SnackBarAction(
-            label: 'Undo',
-            onPressed: () => _undoDelete(store, messenger, existing),
+            label: l10n.undo,
+            onPressed: () => _undoDelete(l10n, store, messenger, existing),
           ),
         ),
       );
@@ -272,11 +268,10 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     final textTheme = Theme.of(context).textTheme;
     final media = MediaQuery.of(context);
     final use24 = uses24HourClock(context);
-    final durationLabel = _durationMinutes < 60
-        ? '$_durationMinutes min'
-        : '${_durationMinutes ~/ 60} h ${twoDigits(_durationMinutes % 60)} min';
+    final l10n = context.l10n;
+    final durationLabel = formatDuration(_durationMinutes);
     final endsAt = _startMinute + _durationMinutes;
-    final endLabel = formatTimeValue(endsAt, use24Hour: use24);
+    final endLabel = formatTimeValue(l10n, endsAt, use24Hour: use24);
 
     return Padding(
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
@@ -320,12 +315,12 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Text(
-                      _isEditing ? 'Edit class' : 'Add class',
+                      _isEditing ? l10n.editClass : l10n.addClass,
                       style: textTheme.headlineSmallEmphasized,
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Close',
+                    tooltip: l10n.close,
                     onPressed: () => Navigator.of(context).pop(false),
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -340,8 +335,8 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
                 textInputAction: TextInputAction.done,
                 maxLength: ClassBlock.maxNameLength,
                 decoration: InputDecoration(
-                  labelText: 'Class name',
-                  hintText: 'e.g. Mathematics',
+                  labelText: l10n.className,
+                  hintText: l10n.classNameHint(l10n.subjectMathematics),
                   errorText: _nameError,
                   counterText: '',
                   prefixIcon: const Icon(Icons.auto_stories_rounded),
@@ -350,27 +345,27 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
                 onSubmitted: (_) => _save(),
               ),
               const SizedBox(height: 20),
-              Text('Day', style: textTheme.titleSmallEmphasized),
+              Text(l10n.day, style: textTheme.titleSmallEmphasized),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (var i = 0; i < weekdayShortNames.length; i++)
+                  for (var day = DateTime.monday; day <= DateTime.sunday; day++)
                     ChoiceChip(
-                      label: Text(weekdayShortNames[i]),
-                      selected: _day == i + 1,
+                      label: Text(weekdayShortName(l10n, day)),
+                      selected: _day == day,
                       onSelected: _busy
                           ? null
                           : (_) => setState(() {
-                              _day = i + 1;
+                              _day = day;
                               _formError = null;
                             }),
                     ),
                 ],
               ),
               const SizedBox(height: 20),
-              Text('Start time', style: textTheme.titleSmallEmphasized),
+              Text(l10n.startTime, style: textTheme.titleSmallEmphasized),
               const SizedBox(height: 10),
               Row(
                 children: [
@@ -379,7 +374,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
                       onPressed: _busy ? null : _pickTime,
                       icon: const Icon(Icons.schedule_rounded),
                       label: Text(
-                        formatTimeValue(_startMinute, use24Hour: use24),
+                        formatTimeValue(l10n, _startMinute, use24Hour: use24),
                         style: textTheme.titleMediumEmphasized,
                       ),
                     ),
@@ -406,7 +401,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          'Ends $endLabel',
+                          l10n.ends(endLabel),
                           style: textTheme.labelLargeEmphasized?.copyWith(
                             color: scheme.onSecondaryContainer,
                           ),
@@ -421,12 +416,12 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Duration',
+                      l10n.duration,
                       style: textTheme.titleSmallEmphasized,
                     ),
                   ),
                   IconButton.outlined(
-                    tooltip: '5 minutes shorter',
+                    tooltip: l10n.shorter,
                     onPressed:
                         !_busy && _durationMinutes > ClassBlock.minDuration
                         ? () => _adjustDuration(-5)
@@ -442,7 +437,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
                     ),
                   ),
                   IconButton.outlined(
-                    tooltip: '5 minutes longer',
+                    tooltip: l10n.longer,
                     onPressed:
                         !_busy && _durationMinutes < ClassBlock.maxDuration
                         ? () => _adjustDuration(5)
@@ -506,7 +501,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
                 children: [
                   if (_isEditing) ...[
                     IconButton.outlined(
-                      tooltip: 'Delete class',
+                      tooltip: l10n.deleteClass,
                       onPressed: _busy ? null : _delete,
                       icon: Icon(
                         Icons.delete_outline_rounded,
@@ -524,7 +519,9 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
                     child: FilledButton.icon(
                       onPressed: _busy ? null : _save,
                       icon: const Icon(Icons.check_rounded),
-                      label: Text(_isEditing ? 'Save changes' : 'Add class'),
+                      label: Text(
+                        _isEditing ? l10n.saveChanges : l10n.addClass,
+                      ),
                     ),
                   ),
                 ],

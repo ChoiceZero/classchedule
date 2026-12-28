@@ -98,7 +98,96 @@ const Map<String, _SubjectFamily> _keywords = {
   'basketball': _SubjectFamily.sport,
   'swimming': _SubjectFamily.sport,
   'yoga': _SubjectFamily.sport,
+  // Short words of the other languages, without accents
+  'arte': _SubjectFamily.arts,
+  'artes': _SubjectFamily.arts,
+  'arts': _SubjectFamily.arts,
+  'eps': _SubjectFamily.sport,
 };
+
+/// Word starts that name a subject in Spanish, French, German or Portuguese,
+/// without accents.
+const Map<String, _SubjectFamily> _stems = {
+  'biolog': _SubjectFamily.science,
+  'quimic': _SubjectFamily.science,
+  'chimi': _SubjectFamily.science,
+  'chemie': _SubjectFamily.science,
+  'fisic': _SubjectFamily.science,
+  'physi': _SubjectFamily.science,
+  'cienc': _SubjectFamily.science,
+  'naturwiss': _SubjectFamily.science,
+  'ingles': _SubjectFamily.language,
+  'angla': _SubjectFamily.language,
+  'englisch': _SubjectFamily.language,
+  'espan': _SubjectFamily.language,
+  'espag': _SubjectFamily.language,
+  'spanisch': _SubjectFamily.language,
+  'frances': _SubjectFamily.language,
+  'francais': _SubjectFamily.language,
+  'franzos': _SubjectFamily.language,
+  'aleman': _SubjectFamily.language,
+  'alema': _SubjectFamily.language,
+  'allemand': _SubjectFamily.language,
+  'deutsch': _SubjectFamily.language,
+  'portug': _SubjectFamily.language,
+  'eusk': _SubjectFamily.language,
+  'lengua': _SubjectFamily.language,
+  'langue': _SubjectFamily.language,
+  'lingua': _SubjectFamily.language,
+  'sprache': _SubjectFamily.language,
+  'litera': _SubjectFamily.language,
+  'littera': _SubjectFamily.language,
+  'matem': _SubjectFamily.math,
+  'mathe': _SubjectFamily.math,
+  'estadist': _SubjectFamily.math,
+  'histo': _SubjectFamily.humanities,
+  'geschichte': _SubjectFamily.humanities,
+  'geogra': _SubjectFamily.humanities,
+  'erdkunde': _SubjectFamily.humanities,
+  'filosof': _SubjectFamily.humanities,
+  'philoso': _SubjectFamily.humanities,
+  'econom': _SubjectFamily.humanities,
+  'plasti': _SubjectFamily.arts,
+  'dibujo': _SubjectFamily.arts,
+  'dessin': _SubjectFamily.arts,
+  'kunst': _SubjectFamily.arts,
+  'musi': _SubjectFamily.arts,
+  'informati': _SubjectFamily.computing,
+  'tecnolog': _SubjectFamily.computing,
+  'technolog': _SubjectFamily.computing,
+  'deporte': _SubjectFamily.sport,
+  'esporte': _SubjectFamily.sport,
+  'desporto': _SubjectFamily.sport,
+  'gimnas': _SubjectFamily.sport,
+};
+
+const Map<String, String> _plainLetters = {
+  'á': 'a',
+  'à': 'a',
+  'â': 'a',
+  'ã': 'a',
+  'ä': 'a',
+  'é': 'e',
+  'è': 'e',
+  'ê': 'e',
+  'ë': 'e',
+  'í': 'i',
+  'î': 'i',
+  'ï': 'i',
+  'ó': 'o',
+  'ô': 'o',
+  'õ': 'o',
+  'ö': 'o',
+  'ú': 'u',
+  'ù': 'u',
+  'û': 'u',
+  'ü': 'u',
+  'ç': 'c',
+  'ñ': 'n',
+};
+
+/// "Educación Física" is sport, although "Física" alone is science.
+final RegExp _physicalEducation = RegExp(r'\bed\w*\W+(fisica|physique)');
 
 final Map<_SubjectFamily, List<SubjectStyle>> _lightStyles = {
   _SubjectFamily.science: [
@@ -267,13 +356,22 @@ final Map<_SubjectFamily, List<SubjectStyle>> _darkStyles = {
 };
 
 _SubjectFamily _familyFor(String name) {
-  final lower = name.toLowerCase();
+  final lower = name.toLowerCase().replaceAllMapped(
+    RegExp('[${_plainLetters.keys.join()}]'),
+    (match) => _plainLetters[match[0]]!,
+  );
+  if (_physicalEducation.hasMatch(lower)) return _SubjectFamily.sport;
   final words = lower
       .split(RegExp(r'[^a-z]+'))
       .where((word) => word.isNotEmpty);
   for (final word in words) {
     final exact = _keywords[word];
     if (exact != null) return exact;
+  }
+  for (final word in words) {
+    for (final stem in _stems.entries) {
+      if (word.startsWith(stem.key)) return stem.value;
+    }
   }
   for (final entry in _keywords.entries) {
     if (entry.key.length >= 4 && lower.contains(entry.key)) return entry.value;

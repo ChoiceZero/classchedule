@@ -1,16 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../models/class_block.dart';
 import '../store/schedule_store.dart';
+import '../store/settings_store.dart';
 import '../widgets/class_editor_sheet.dart';
 import '../widgets/expressive_nav_bar.dart';
 import 'now_page.dart';
+import 'settings_page.dart';
 import 'week_page.dart';
 
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.store, required this.clock});
+  const HomeShell({
+    super.key,
+    required this.store,
+    required this.settings,
+    required this.clock,
+  });
 
   final ScheduleStore store;
+  final SettingsStore settings;
   final DateTime Function() clock;
 
   @override
@@ -18,19 +27,6 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  static const List<NavDestination> _destinations = [
-    NavDestination(
-      label: 'Week',
-      icon: Icons.calendar_view_week_rounded,
-      selectedIcon: Icons.calendar_view_week_rounded,
-    ),
-    NavDestination(
-      label: 'Now',
-      icon: Icons.play_circle_rounded,
-      selectedIcon: Icons.bolt_rounded,
-    ),
-  ];
-
   final PageController _pageController = PageController();
   int _tab = 0;
 
@@ -65,6 +61,15 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
+  void _openSettings() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            SettingsPage(store: widget.store, settings: widget.settings),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -81,12 +86,14 @@ class _HomeShellState extends State<HomeShell> {
             WeekPage(
               store: widget.store,
               clock: widget.clock,
+              onOpenSettings: _openSettings,
               onAddClass: _openEditor,
               onEditClass: (block) => _openEditor(existing: block),
             ),
             NowPage(
               store: widget.store,
               clock: widget.clock,
+              onOpenSettings: _openSettings,
               onAddClass: _openEditor,
               onEditClass: (block) => _openEditor(existing: block),
             ),
@@ -96,12 +103,23 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: ExpressiveNavBar(
         selectedIndex: _tab,
         onSelected: _selectTab,
-        destinations: _destinations,
+        destinations: [
+          NavDestination(
+            label: context.l10n.navWeek,
+            icon: Icons.calendar_view_week_rounded,
+            selectedIcon: Icons.calendar_view_week_rounded,
+          ),
+          NavDestination(
+            label: context.l10n.navNow,
+            icon: Icons.play_circle_rounded,
+            selectedIcon: Icons.bolt_rounded,
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openEditor,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add class'),
+        label: Text(context.l10n.addClass),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
