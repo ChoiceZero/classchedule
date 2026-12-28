@@ -129,5 +129,16 @@
   "linkFailed": "Não foi possível abrir {url}",
   "support": "Apoiar o projeto",
   "reportBug": "Comunicar um erro",
-  "reportBugHint": "Abre um formulário no GitHub. Revê-o antes de o enviar."
+  "reportBugHint": "Abre um formulário no GitHub. Revê-o antes de o enviar.",
+  "help": "Ajuda",
+  "helpAddQ": "Como adiciono ou altero uma aula?",
+  "helpAddA": "Toque em «{addClass}» e indique o nome, o dia, a hora de início e a duração. Toque numa aula para a alterar ou eliminar.",
+  "helpSaveQ": "Porque não consigo guardar uma aula?",
+  "helpSaveA": "Precisa de um nome, não pode coincidir com outra aula e tem de terminar até à meia-noite. A mensagem no editor indica o motivo.",
+  "helpUndoQ": "Eliminei uma aula por engano",
+  "helpUndoA": "Toque em «{undo}» na mensagem que aparece depois de a eliminar. Funciona até eliminar outra aula, ou apagar ou substituir a semana.",
+  "helpColorsQ": "De onde vêm as cores e os ícones?",
+  "helpColorsA": "Do nome da aula. «{math}», por exemplo, fica com uma calculadora. Um nome que a app não conhece fica com um livro.",
+  "helpClockQ": "Como mudo entre 12 e 24 horas?",
+  "helpClockA": "A app usa o formato de hora das definições do Android."
 }

@@ -752,4 +752,21 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('Help opens an answer', (tester) async {
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: await makeStore(),
+        settings: SettingsStore(FlakyPrefs()),
+        clock: () => DateTime(2026, 12, 24, 16, 20),
+      ),
+    );
+    await tester.pump();
+    await openFromSettings(tester, 'Help');
+    await tester.tap(find.text('I deleted a class by mistake'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tap “Undo”'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
 }

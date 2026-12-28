@@ -314,5 +314,37 @@
   },
   "support": "Support the project",
   "reportBug": "Report a bug",
-  "reportBugHint": "Opens a form on GitHub. You review it before you send it."
+  "reportBugHint": "Opens a form on GitHub. You review it before you send it.",
+  "help": "Help",
+  "helpAddQ": "How do I add or change a class?",
+  "helpAddA": "Tap “{addClass}” and enter its name, day, start time and duration. Tap a class to change or delete it.",
+  "@helpAddA": {
+    "placeholders": {
+      "addClass": {
+        "type": "String"
+      }
+    }
+  },
+  "helpSaveQ": "Why can’t I save a class?",
+  "helpSaveA": "It needs a name, it can’t overlap another class, and it has to end by midnight. The message in the editor says which one it is.",
+  "helpUndoQ": "I deleted a class by mistake",
+  "helpUndoA": "Tap “{undo}” in the message that appears after you delete it. That works until you delete another class, or clear or replace the week.",
+  "@helpUndoA": {
+    "placeholders": {
+      "undo": {
+        "type": "String"
+      }
+    }
+  },
+  "helpColorsQ": "Where do the colors and icons come from?",
+  "helpColorsA": "From the name of the class. “{math}” gets a calculator, for example. A name the app does not know gets a book.",
+  "@helpColorsA": {
+    "placeholders": {
+      "math": {
+        "type": "String"
+      }
+    }
+  },
+  "helpClockQ": "How do I switch between 12 and 24 hours?",
+  "helpClockA": "The app uses the time format from the Android settings."
 }

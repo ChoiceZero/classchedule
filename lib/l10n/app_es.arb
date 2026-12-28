@@ -129,5 +129,16 @@
   "linkFailed": "No se ha podido abrir {url}",
   "support": "Apoya el proyecto",
   "reportBug": "Informar de un error",
-  "reportBugHint": "Abre un formulario en GitHub. Lo revisas antes de enviarlo."
+  "reportBugHint": "Abre un formulario en GitHub. Lo revisas antes de enviarlo.",
+  "help": "Ayuda",
+  "helpAddQ": "¿Cómo añado o cambio una clase?",
+  "helpAddA": "Toca «{addClass}» y pon el nombre, el día, la hora de inicio y la duración. Toca una clase para cambiarla o eliminarla.",
+  "helpSaveQ": "¿Por qué no puedo guardar una clase?",
+  "helpSaveA": "Necesita un nombre, no puede coincidir con otra clase y tiene que terminar antes de medianoche. El mensaje del editor dice cuál es el motivo.",
+  "helpUndoQ": "He eliminado una clase sin querer",
+  "helpUndoA": "Toca «{undo}» en el mensaje que aparece al eliminarla. Funciona hasta que elimines otra clase, o borres o sustituyas la semana.",
+  "helpColorsQ": "¿De dónde salen los colores y los iconos?",
+  "helpColorsA": "Del nombre de la clase. Por ejemplo, «{math}» lleva una calculadora. Un nombre que la app no conoce lleva un libro.",
+  "helpClockQ": "¿Cómo cambio entre 12 y 24 horas?",
+  "helpClockA": "La app usa el formato de hora de los ajustes de Android."
 }

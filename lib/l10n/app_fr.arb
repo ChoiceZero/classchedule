@@ -129,5 +129,16 @@
   "linkFailed": "Impossible d’ouvrir {url}",
   "support": "Soutenir le projet",
   "reportBug": "Signaler un bug",
-  "reportBugHint": "Ouvre un formulaire sur GitHub. Vous le relisez avant de l’envoyer."
+  "reportBugHint": "Ouvre un formulaire sur GitHub. Vous le relisez avant de l’envoyer.",
+  "help": "Aide",
+  "helpAddQ": "Comment ajouter ou modifier un cours ?",
+  "helpAddA": "Touchez « {addClass} », puis indiquez le nom, le jour, l’heure de début et la durée. Touchez un cours pour le modifier ou le supprimer.",
+  "helpSaveQ": "Pourquoi le cours ne s’enregistre-t-il pas ?",
+  "helpSaveA": "Il lui faut un nom, il ne peut pas chevaucher un autre cours et il doit finir avant minuit. Le message dans l’éditeur indique la raison.",
+  "helpUndoQ": "J’ai supprimé un cours par erreur",
+  "helpUndoA": "Touchez « {undo} » dans le message qui s’affiche après la suppression. Cela marche jusqu’à ce que vous supprimiez un autre cours, ou que vous vidiez ou remplaciez la semaine.",
+  "helpColorsQ": "D’où viennent les couleurs et les icônes ?",
+  "helpColorsA": "Du nom du cours. « {math} » reçoit par exemple une calculatrice. Un nom inconnu reçoit un livre.",
+  "helpClockQ": "Comment passer de 12 à 24 heures ?",
+  "helpClockA": "L’app utilise le format de l’heure des paramètres Android."
 }

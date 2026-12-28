@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Rows that belong together, on one rounded surface.
 class SettingsGroup extends StatelessWidget {
-  const SettingsGroup({super.key, required this.title, required this.children});
+  const SettingsGroup({super.key, this.title, required this.children});
 
-  final String title;
+  final String? title;
   final List<Widget> children;
 
   @override
@@ -15,14 +15,15 @@ class SettingsGroup extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.titleMediumEmphasized
-                  ?.copyWith(color: scheme.primary),
+          if (title case final title?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.titleMediumEmphasized
+                    ?.copyWith(color: scheme.primary),
+              ),
             ),
-          ),
           Material(
             color: scheme.surfaceContainerLow,
             clipBehavior: Clip.antiAlias,

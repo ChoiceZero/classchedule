@@ -9,6 +9,7 @@ import '../widgets/failure_dialog.dart';
 import '../widgets/link_tile.dart';
 import '../widgets/settings_group.dart';
 import 'about_page.dart';
+import 'help_page.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.store, required this.settings});
@@ -41,6 +42,11 @@ class SettingsPage extends StatelessWidget {
               SettingsGroup(
                 title: appName,
                 children: [
+                  _PageTile(
+                    icon: Icons.help_rounded,
+                    title: l10n.help,
+                    page: HelpPage(device: settings.device),
+                  ),
                   ReportBugTile(device: settings.device),
                   _PageTile(
                     icon: Icons.info_rounded,

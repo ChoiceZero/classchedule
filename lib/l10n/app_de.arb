@@ -129,5 +129,16 @@
   "linkFailed": "{url} konnte nicht geöffnet werden",
   "support": "Projekt unterstützen",
   "reportBug": "Fehler melden",
-  "reportBugHint": "Öffnet ein Formular auf GitHub. Du prüfst es vor dem Absenden."
+  "reportBugHint": "Öffnet ein Formular auf GitHub. Du prüfst es vor dem Absenden.",
+  "help": "Hilfe",
+  "helpAddQ": "Wie trage ich eine Stunde ein oder ändere sie?",
+  "helpAddA": "Tippe auf „{addClass}“ und gib Name, Tag, Beginn und Dauer ein. Tippe auf eine Stunde, um sie zu ändern oder zu löschen.",
+  "helpSaveQ": "Warum lässt sich eine Stunde nicht speichern?",
+  "helpSaveA": "Sie braucht einen Namen, darf sich mit keiner anderen Stunde überschneiden und muss bis Mitternacht enden. Die Meldung im Editor nennt den Grund.",
+  "helpUndoQ": "Ich habe aus Versehen eine Stunde gelöscht",
+  "helpUndoA": "Tippe in der Meldung nach dem Löschen auf „{undo}“. Das geht, bis du eine weitere Stunde löschst oder die Woche leerst oder ersetzt.",
+  "helpColorsQ": "Woher kommen die Farben und Symbole?",
+  "helpColorsA": "Vom Namen der Stunde. „{math}“ bekommt zum Beispiel einen Taschenrechner. Ein unbekannter Name bekommt ein Buch.",
+  "helpClockQ": "Wie wechsle ich zwischen 12 und 24 Stunden?",
+  "helpClockA": "Die App nutzt das Uhrzeitformat aus den Android-Einstellungen."
 }
