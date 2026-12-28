@@ -24,6 +24,7 @@ class MainActivity : FlutterActivity() {
 
     private fun info(): Map<String, Any?> = mapOf(
         "version" to packageManager.getPackageInfo(packageName, 0).versionName,
+        "android" to Build.VERSION.RELEASE,
         "accent" to if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             getColor(android.R.color.system_accent1_600)
         } else {

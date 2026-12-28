@@ -47,6 +47,18 @@ class FlakyPrefs implements SharedPreferences {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Opens the settings and the row called [title] in them.
+Future<void> openFromSettings(WidgetTester tester, String title) async {
+  await tester.tap(find.byTooltip('Settings'));
+  await tester.pumpAndSettle();
+  final row = find.text(title, skipOffstage: false);
+  await tester.scrollUntilVisible(row, 200);
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+}
+
 String encoded(List<ClassBlock> blocks) =>
     jsonEncode([for (final block in blocks) block.toJson()]);
 
@@ -727,11 +739,7 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('About'), 200);
-    await tester.tap(find.text('About'));
-    await tester.pumpAndSettle();
+    await openFromSettings(tester, 'About');
     expect(find.text('Version 1.2.3'), findsOneWidget);
     await tester.tap(find.text('Source code'));
     await tester.pumpAndSettle();

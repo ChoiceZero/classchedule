@@ -127,5 +127,7 @@
   "madeWith": "Fait avec {love} au Pays basque, en Espagne",
   "love": "amour",
   "linkFailed": "Impossible d’ouvrir {url}",
-  "support": "Soutenir le projet"
+  "support": "Soutenir le projet",
+  "reportBug": "Signaler un bug",
+  "reportBugHint": "Ouvre un formulaire sur GitHub. Vous le relisez avant de l’envoyer."
 }

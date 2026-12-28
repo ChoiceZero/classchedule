@@ -4,9 +4,14 @@ const MethodChannel _channel = MethodChannel('classchedule/device');
 
 /// What the app needs to know about the phone. Read once at startup.
 class DeviceInfo {
-  const DeviceInfo({this.version = 'dev', this.accent});
+  const DeviceInfo({
+    this.version = 'dev',
+    this.android = 'unknown',
+    this.accent,
+  });
 
   final String version;
+  final String android;
 
   /// The main wallpaper color, from Android 12 on.
   final Color? accent;
@@ -16,6 +21,7 @@ class DeviceInfo {
     final accent = info['accent'] as int?;
     return DeviceInfo(
       version: info['version']! as String,
+      android: info['android']! as String,
       accent: accent == null ? null : Color(accent),
     );
   }

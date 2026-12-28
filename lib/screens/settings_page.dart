@@ -6,6 +6,7 @@ import '../store/schedule_store.dart';
 import '../store/settings_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/failure_dialog.dart';
+import '../widgets/link_tile.dart';
 import '../widgets/settings_group.dart';
 import 'about_page.dart';
 
@@ -40,6 +41,7 @@ class SettingsPage extends StatelessWidget {
               SettingsGroup(
                 title: appName,
                 children: [
+                  ReportBugTile(device: settings.device),
                   _PageTile(
                     icon: Icons.info_rounded,
                     title: l10n.about,
