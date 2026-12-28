@@ -150,5 +150,9 @@
   "tutorialWeekResult": "Die Karte oben zählt deine Stunden, die Zeit und die Schultage zusammen.",
   "tutorialNowTitle": "Deinen Tag verfolgen",
   "tutorialNowSteps": "Öffne den Tab „Jetzt“.\nWährend einer Stunde zeigt die große Karte, wie lange sie noch dauert. Dazwischen zählt sie bis zur nächsten herunter.\nUnter „{upNext}“ steht die nächste Stunde. Tippe darauf, um sie zu ändern.",
-  "tutorialNowResult": "Der Countdown läuft im Sekundentakt, solange der Tab offen ist."
+  "tutorialNowResult": "Der Countdown läuft im Sekundentakt, solange der Tab offen ist.",
+  "data": "Deine Daten",
+  "cloudBackup": "Cloud-Sicherung",
+  "cloudBackupOn": "Android darf deinen Stundenplan und die Einstellungen in dein Google-Konto kopieren. Ein neues Handy bekommt sie dann zurück.",
+  "cloudBackupOff": "Dein Stundenplan kommt nicht in die Cloud. Eine ältere Kopie ersetzt Android bei der nächsten Sicherung."
 }

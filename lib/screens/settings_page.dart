@@ -41,6 +41,10 @@ class SettingsPage extends StatelessWidget {
                 children: [LanguageTile(settings: settings)],
               ),
               SettingsGroup(
+                title: l10n.data,
+                children: [CloudBackupTile(settings: settings)],
+              ),
+              SettingsGroup(
                 title: appName,
                 children: [
                   _PageTile(
@@ -146,6 +150,26 @@ class LanguageTile extends StatelessWidget {
     await saveSetting(
       context,
       settings.setLanguage(code.isEmpty ? null : code),
+    );
+  }
+}
+
+class CloudBackupTile extends StatelessWidget {
+  const CloudBackupTile({super.key, required this.settings});
+
+  final SettingsStore settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final on = settings.cloudBackup;
+    return SwitchListTile(
+      secondary: Icon(on ? Icons.cloud_done_rounded : Icons.cloud_off_rounded),
+      title: Text(l10n.cloudBackup),
+      subtitle: Text(on ? l10n.cloudBackupOn : l10n.cloudBackupOff),
+      value: on,
+      onChanged: (value) =>
+          saveSetting(context, settings.setCloudBackup(value)),
     );
   }
 }

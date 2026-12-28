@@ -785,4 +785,22 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('Cloud backup can be turned off', (tester) async {
+    final prefs = FlakyPrefs();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: await makeStore(),
+        settings: SettingsStore(prefs),
+        clock: () => DateTime(2026, 12, 24, 16, 20),
+      ),
+    );
+    await tester.pump();
+    await openFromSettings(tester, 'Cloud backup');
+    // The exact key and value that BackupAgent.kt reads.
+    expect(prefs.getString('classchedule.cloudBackup'), 'off');
+    expect(find.textContaining('stays out of the cloud'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
 }

@@ -150,5 +150,9 @@
   "tutorialWeekResult": "La tarjeta de arriba suma tus clases, horas y días de clase.",
   "tutorialNowTitle": "Sigue tu día",
   "tutorialNowSteps": "Abre la pestaña Ahora.\nDurante una clase, la tarjeta grande muestra cuánto queda. Entre clases, cuenta atrás hasta la siguiente.\nMira en «{upNext}» cuál es la próxima clase y tócala si quieres cambiarla.",
-  "tutorialNowResult": "La cuenta atrás se actualiza cada segundo mientras la pestaña está abierta."
+  "tutorialNowResult": "La cuenta atrás se actualiza cada segundo mientras la pestaña está abierta.",
+  "data": "Tus datos",
+  "cloudBackup": "Copia de seguridad en la nube",
+  "cloudBackupOn": "Android puede copiar tu horario y tus ajustes a tu cuenta de Google, para recuperarlos en un teléfono nuevo.",
+  "cloudBackupOff": "Tu horario no se sube a la nube. Android sustituye la copia anterior en su próxima copia de seguridad."
 }

@@ -150,5 +150,9 @@
   "tutorialWeekResult": "O cartão no topo soma as suas aulas, horas e dias de aulas.",
   "tutorialNowTitle": "Acompanhe o seu dia",
   "tutorialNowSteps": "Abra o separador Agora.\nDurante uma aula, o cartão grande mostra quanto falta. Entre aulas, faz a contagem até à seguinte.\nVeja em «{upNext}» qual é a próxima aula e toque nela se a quiser alterar.",
-  "tutorialNowResult": "A contagem atualiza-se a cada segundo enquanto o separador está aberto."
+  "tutorialNowResult": "A contagem atualiza-se a cada segundo enquanto o separador está aberto.",
+  "data": "Os seus dados",
+  "cloudBackup": "Cópia de segurança na nuvem",
+  "cloudBackupOn": "O Android pode copiar o seu horário e as definições para a sua conta Google, para os recuperar num telemóvel novo.",
+  "cloudBackupOff": "O seu horário não vai para a nuvem. O Android substitui uma cópia antiga na próxima cópia de segurança."
 }

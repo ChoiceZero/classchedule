@@ -377,5 +377,9 @@
       }
     }
   },
-  "tutorialNowResult": "The countdown updates every second while the tab is open."
+  "tutorialNowResult": "The countdown updates every second while the tab is open.",
+  "data": "Your data",
+  "cloudBackup": "Cloud backup",
+  "cloudBackupOn": "Android can copy your timetable and settings to your Google account, so a new phone gets them back.",
+  "cloudBackupOff": "Your timetable stays out of the cloud. Android replaces an older copy at its next backup."
 }

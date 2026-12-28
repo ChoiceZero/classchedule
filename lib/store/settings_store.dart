@@ -17,6 +17,9 @@ class SettingsStore extends ChangeNotifier {
   static const String themeKey = 'classchedule.theme';
   static const String paletteKey = 'classchedule.palette';
 
+  /// Read by BackupAgent.kt too.
+  static const String cloudBackupKey = 'classchedule.cloudBackup';
+
   final SharedPreferences _prefs;
   final DeviceInfo device;
 
@@ -49,6 +52,11 @@ class SettingsStore extends ChangeNotifier {
 
   Future<void> setPalette(AppPalette palette) =>
       _write(paletteKey, palette.name);
+
+  bool get cloudBackup => _prefs.getString(cloudBackupKey) != 'off';
+
+  Future<void> setCloudBackup(bool on) =>
+      _write(cloudBackupKey, on ? 'on' : 'off');
 
   Future<void> _write(String key, String value) async {
     final write = _prefs.setString(key, value);

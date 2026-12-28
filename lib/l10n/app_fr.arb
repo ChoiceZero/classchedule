@@ -150,5 +150,9 @@
   "tutorialWeekResult": "La carte en haut de la semaine additionne vos cours, heures et jours de cours.",
   "tutorialNowTitle": "Suivre votre journée",
   "tutorialNowSteps": "Ouvrez l’onglet Maintenant.\nPendant un cours, la grande carte montre le temps restant. Entre deux cours, elle décompte jusqu’au suivant.\nRegardez sous « {upNext} » pour voir le prochain cours, et touchez-le pour le modifier.",
-  "tutorialNowResult": "Le décompte se met à jour chaque seconde tant que l’onglet est ouvert."
+  "tutorialNowResult": "Le décompte se met à jour chaque seconde tant que l’onglet est ouvert.",
+  "data": "Vos données",
+  "cloudBackup": "Sauvegarde en ligne",
+  "cloudBackupOn": "Android peut copier votre emploi du temps et vos réglages dans votre compte Google, pour les retrouver sur un nouveau téléphone.",
+  "cloudBackupOff": "Votre emploi du temps reste hors du cloud. Android remplace une ancienne copie à sa prochaine sauvegarde."
 }
