@@ -140,5 +140,15 @@
   "helpColorsQ": "D’où viennent les couleurs et les icônes ?",
   "helpColorsA": "Du nom du cours. « {math} » reçoit par exemple une calculatrice. Un nom inconnu reçoit un livre.",
   "helpClockQ": "Comment passer de 12 à 24 heures ?",
-  "helpClockA": "L’app utilise le format de l’heure des paramètres Android."
+  "helpClockA": "L’app utilise le format de l’heure des paramètres Android.",
+  "tutorials": "Tutoriels",
+  "tutorialClassTitle": "Créer votre premier cours",
+  "tutorialClassSteps": "Touchez « {addClass} ».\nSaisissez le nom et choisissez le jour.\nTouchez l’heure pour régler le début. Réglez la durée avec − et +, ou choisissez-en une en dessous.\nTouchez « {addClass} » dans l’éditeur.",
+  "tutorialClassResult": "Le cours s’affiche sous son jour, dans l’onglet Semaine.",
+  "tutorialWeekTitle": "Remplir toute la semaine",
+  "tutorialWeekSteps": "Si la semaine d’exemple s’affiche, touchez ⋯ dans l’onglet Semaine et choisissez « {clearAll} ».\nAjoutez chaque cours. Une matière sur trois jours demande trois cours, un par jour.\nTouchez un cours pour le corriger.",
+  "tutorialWeekResult": "La carte en haut de la semaine additionne vos cours, heures et jours de cours.",
+  "tutorialNowTitle": "Suivre votre journée",
+  "tutorialNowSteps": "Ouvrez l’onglet Maintenant.\nPendant un cours, la grande carte montre le temps restant. Entre deux cours, elle décompte jusqu’au suivant.\nRegardez sous « {upNext} » pour voir le prochain cours, et touchez-le pour le modifier.",
+  "tutorialNowResult": "Le décompte se met à jour chaque seconde tant que l’onglet est ouvert."
 }

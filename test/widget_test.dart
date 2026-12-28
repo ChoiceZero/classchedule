@@ -769,4 +769,20 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('Tutorials list their steps', (tester) async {
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: await makeStore(),
+        settings: SettingsStore(FlakyPrefs()),
+        clock: () => DateTime(2026, 12, 24, 16, 20),
+      ),
+    );
+    await tester.pump();
+    await openFromSettings(tester, 'Tutorials');
+    expect(find.text('Create your first class'), findsOneWidget);
+    expect(find.text('Tap “Add class”.'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
 }

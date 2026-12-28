@@ -42,6 +42,21 @@ void main() {
     }
   });
 
+  test('tutorials have the same number of steps in every language', () {
+    final english = arb('en');
+    for (final language in languageNames.keys) {
+      final messages = arb(language);
+      for (final key in english.keys.where((key) => key.endsWith('Steps'))) {
+        if (key.startsWith('@')) continue;
+        expect(
+          '\n'.allMatches(messages[key] as String).length,
+          '\n'.allMatches(english[key] as String).length,
+          reason: '$language $key',
+        );
+      }
+    }
+  });
+
   test('the sample week has the same colors in every language', () {
     for (final language in languageNames.keys) {
       final week = sampleWeekIn(lookupAppLocalizations(Locale(language)));

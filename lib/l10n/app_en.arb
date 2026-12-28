@@ -346,5 +346,36 @@
     }
   },
   "helpClockQ": "How do I switch between 12 and 24 hours?",
-  "helpClockA": "The app uses the time format from the Android settings."
+  "helpClockA": "The app uses the time format from the Android settings.",
+  "tutorials": "Tutorials",
+  "tutorialClassTitle": "Create your first class",
+  "tutorialClassSteps": "Tap “{addClass}”.\nType the name and choose the day.\nTap the time to set the start. Set the duration with − and +, or pick one below.\nTap “{addClass}” in the editor.",
+  "@tutorialClassSteps": {
+    "placeholders": {
+      "addClass": {
+        "type": "String"
+      }
+    }
+  },
+  "tutorialClassResult": "The class appears under its day in the Week tab.",
+  "tutorialWeekTitle": "Fill in your whole week",
+  "tutorialWeekSteps": "If you see the sample week, tap ⋯ in the Week tab and choose “{clearAll}”.\nAdd each class. A subject you have on three days needs three classes, one per day.\nTap a class to correct it.",
+  "@tutorialWeekSteps": {
+    "placeholders": {
+      "clearAll": {
+        "type": "String"
+      }
+    }
+  },
+  "tutorialWeekResult": "The card on top of the week adds up your classes, hours and school days.",
+  "tutorialNowTitle": "Follow your day",
+  "tutorialNowSteps": "Open the Now tab.\nDuring a class, the large card shows how long is left. Between classes, it counts down to the next one.\nLook under “{upNext}” for the next class, and tap it if you want to change it.",
+  "@tutorialNowSteps": {
+    "placeholders": {
+      "upNext": {
+        "type": "String"
+      }
+    }
+  },
+  "tutorialNowResult": "The countdown updates every second while the tab is open."
 }

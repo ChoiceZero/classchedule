@@ -140,5 +140,15 @@
   "helpColorsQ": "¿De dónde salen los colores y los iconos?",
   "helpColorsA": "Del nombre de la clase. Por ejemplo, «{math}» lleva una calculadora. Un nombre que la app no conoce lleva un libro.",
   "helpClockQ": "¿Cómo cambio entre 12 y 24 horas?",
-  "helpClockA": "La app usa el formato de hora de los ajustes de Android."
+  "helpClockA": "La app usa el formato de hora de los ajustes de Android.",
+  "tutorials": "Tutoriales",
+  "tutorialClassTitle": "Crea tu primera clase",
+  "tutorialClassSteps": "Toca «{addClass}».\nEscribe el nombre y elige el día.\nToca la hora para fijar el inicio. Ajusta la duración con − y +, o elige una de abajo.\nToca «{addClass}» en el editor.",
+  "tutorialClassResult": "La clase aparece en su día, en la pestaña Semana.",
+  "tutorialWeekTitle": "Completa toda la semana",
+  "tutorialWeekSteps": "Si ves la semana de ejemplo, toca ⋯ en la pestaña Semana y elige «{clearAll}».\nAñade cada clase. Una asignatura que tienes tres días necesita tres clases, una por día.\nToca una clase para corregirla.",
+  "tutorialWeekResult": "La tarjeta de arriba suma tus clases, horas y días de clase.",
+  "tutorialNowTitle": "Sigue tu día",
+  "tutorialNowSteps": "Abre la pestaña Ahora.\nDurante una clase, la tarjeta grande muestra cuánto queda. Entre clases, cuenta atrás hasta la siguiente.\nMira en «{upNext}» cuál es la próxima clase y tócala si quieres cambiarla.",
+  "tutorialNowResult": "La cuenta atrás se actualiza cada segundo mientras la pestaña está abierta."
 }

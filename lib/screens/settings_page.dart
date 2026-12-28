@@ -10,6 +10,7 @@ import '../widgets/link_tile.dart';
 import '../widgets/settings_group.dart';
 import 'about_page.dart';
 import 'help_page.dart';
+import 'tutorials_page.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.store, required this.settings});
@@ -46,6 +47,11 @@ class SettingsPage extends StatelessWidget {
                     icon: Icons.help_rounded,
                     title: l10n.help,
                     page: HelpPage(device: settings.device),
+                  ),
+                  _PageTile(
+                    icon: Icons.school_rounded,
+                    title: l10n.tutorials,
+                    page: const TutorialsPage(),
                   ),
                   ReportBugTile(device: settings.device),
                   _PageTile(
