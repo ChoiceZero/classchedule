@@ -182,28 +182,30 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
       return;
     }
 
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     final ClassBlock? conflict;
     try {
       conflict = await widget.store.saveClass(draft);
     } on ScheduleSaveException {
-      _showSaveError('Could not save the class. Try again.');
+      _showSaveError(messenger, 'Could not save the class. Try again.');
       return;
     }
-    if (!mounted) return;
     if (conflict != null) {
+      if (!mounted) return;
       final range = formatTimeRangeMinutes(
         context,
         draft.startMinute,
         draft.durationMinutes,
       );
       _showSaveError(
+        messenger,
         'Overlaps ${conflict.name} at $range. '
         'Change the time or day to avoid double booking.',
       );
       return;
     }
-    Navigator.of(context).pop(true);
+    _close();
   }
 
   Future<void> _delete() async {
@@ -217,12 +219,11 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     try {
       removed = await store.removeClass(existing.id);
     } on ScheduleSaveException {
-      _showSaveError('Could not delete the class. Try again.');
+      _showSaveError(messenger, 'Could not delete the class. Try again.');
       return;
     }
-    if (!mounted) return;
-    Navigator.of(context).pop(true);
-    if (removed == null) return;
+    _close();
+    if (removed == null || !messenger.mounted) return;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -236,8 +237,22 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
       );
   }
 
-  void _showSaveError(String message) {
-    if (!mounted) return;
+  void _close() {
+    // The user may have dismissed the sheet while it was saving.
+    if (mounted && ModalRoute.of(context)!.isCurrent) {
+      Navigator.of(context).pop(true);
+    }
+  }
+
+  void _showSaveError(ScaffoldMessengerState messenger, String message) {
+    if (!mounted) {
+      if (messenger.mounted) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      }
+      return;
+    }
     setState(() {
       _busy = false;
       _nameError = null;

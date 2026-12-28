@@ -8,7 +8,7 @@ import '../models/sample_data.dart';
 import '../models/schedule.dart';
 
 /// Thrown when the timetable could not be written. The change that needed the
-/// write has been undone, so the timetable on screen matches the saved one.
+/// write was not applied, so the timetable on screen matches the saved one.
 class ScheduleSaveException implements Exception {
   const ScheduleSaveException();
 
@@ -27,6 +27,7 @@ class ScheduleStore extends ChangeNotifier {
   final SharedPreferences _prefs;
   List<ClassBlock> _classes = const [];
   Future<void> _lastChange = Future.value();
+  int _replacements = 0;
 
   List<ClassBlock> get classes => List.unmodifiable(_classes);
 
@@ -83,40 +84,42 @@ class ScheduleStore extends ChangeNotifier {
   });
 
   /// Puts a removed class back. Returns the class that has taken its slot
-  /// since, in which case nothing changes, or null once it is restored.
-  Future<ClassBlock?> restoreClass(ClassBlock block) => _inTurn(() async {
-    if (_classes.any((item) => item.id == block.id)) return null;
-    final conflict = overlapFor(block);
-    if (conflict != null) return conflict;
-    await _commit([..._classes, block]);
-    return null;
-  });
+  /// since, in which case nothing changes, or null once it is restored. A class
+  /// from a week that is cleared or replaced before its turn stays gone.
+  Future<ClassBlock?> restoreClass(ClassBlock block) {
+    final week = _replacements;
+    return _inTurn(() async {
+      if (week != _replacements || byId(block.id) != null) return null;
+      final conflict = overlapFor(block);
+      if (conflict != null) return conflict;
+      await _commit([..._classes, block]);
+      return null;
+    });
+  }
 
   Future<void> replaceAll(Iterable<ClassBlock> blocks) {
     final next = List<ClassBlock>.of(blocks);
-    return _inTurn(() => _commit(next));
+    return _inTurn(() async {
+      await _commit(next);
+      _replacements++;
+    });
   }
 
   Future<void> clearAll() => replaceAll(const []);
 
-  /// Runs [change] once the changes before it are saved or undone, so it never
-  /// builds on one that then fails.
+  /// Runs [change] once the changes before it are saved or have failed.
   Future<T> _inTurn<T>(Future<T> Function() change) {
     final result = _lastChange.then((_) => change());
     _lastChange = result.then<void>((_) {}, onError: (Object _) {});
     return result;
   }
 
-  /// Shows [next] at once and saves it. If the write fails, the timetable goes
-  /// back to what it was. Call it only from [_inTurn].
+  /// Saves [next], then shows it, so nobody acts on a week that may not be
+  /// kept. Call it only from [_inTurn].
   Future<void> _commit(List<ClassBlock> next) async {
-    final previous = _classes;
+    if (!await _write(next)) throw const ScheduleSaveException();
     _classes = next;
     notifyListeners();
-    if (await _write(next)) return;
-    _classes = previous;
-    notifyListeners();
-    throw const ScheduleSaveException();
   }
 
   Future<bool> _write(List<ClassBlock> classes) async {

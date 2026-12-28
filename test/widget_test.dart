@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:classchedule/app.dart';
@@ -24,11 +25,15 @@ class FlakyPrefs implements SharedPreferences {
   final Map<String, String> saved = {};
   bool failing = false;
 
+  /// While set, writes wait for it.
+  Completer<void>? gate;
+
   @override
   String? getString(String key) => saved[key];
 
   @override
   Future<bool> setString(String key, String value) async {
+    await gate?.future;
     if (!failing) saved[key] = value;
     return !failing;
   }
@@ -293,7 +298,7 @@ void main() {
     await store.saveClass(art);
     expect(store.classes.length, sampleWeek.length + 1);
 
-    // The time looks free while clearing, but the failed clear gives it back.
+    // A clear that fails keeps its classes, so their slots stay taken.
     final taken = store.classes.first;
     final late = taken.toJson()..['id'] = 'late';
     prefs.failing = true;
@@ -304,5 +309,57 @@ void main() {
     prefs.failing = false;
     expect((await saving)?.id, taken.id);
     expect(store.classes.length, sampleWeek.length + 1);
+  });
+
+  test('an Undo queued behind a clear stays out of the cleared week', () async {
+    final prefs = FlakyPrefs();
+    final store = ScheduleStore(prefs);
+    await store.load();
+    final removed = await store.removeClass(store.classes.first.id);
+
+    prefs.gate = Completer();
+    final clearing = store.clearAll();
+    final restoring = store.restoreClass(removed!);
+    await Future<void>.delayed(Duration.zero);
+    // Nothing shows as cleared until it is saved.
+    expect(store.classes.length, sampleWeek.length - 1);
+    prefs.gate!.complete();
+
+    await clearing;
+    expect(await restoring, isNull);
+    expect(store.classes, isEmpty);
+  });
+
+  testWidgets('closing the editor while it deletes still offers Undo', (
+    tester,
+  ) async {
+    final prefs = FlakyPrefs();
+    final store = ScheduleStore(prefs);
+    await store.load();
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: store,
+        clock: () => DateTime(2026, 12, 24, 10, 20),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byType(ClassCard).first);
+    await tester.pumpAndSettle();
+    final delete = find.byTooltip('Delete class');
+    await tester.ensureVisible(delete);
+    await tester.pumpAndSettle();
+    prefs.gate = Completer();
+    await tester.tap(delete);
+    Navigator.of(tester.element(find.text('Edit class'))).pop();
+    // Finish while the sheet is still sliding out.
+    await tester.pump();
+    prefs.gate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Week overview'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
   });
 }
