@@ -101,15 +101,14 @@ class _NavPill extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final fg = selected ? scheme.onPrimary : scheme.onSurfaceVariant;
     final label = selected
-        ? Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(width: 8),
-              Text(
-                destination.label,
-                style: textTheme.labelLargeEmphasized?.copyWith(color: fg),
-              ),
-            ],
+        ? Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: Text(
+              destination.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.labelLargeEmphasized?.copyWith(color: fg),
+            ),
           )
         : const SizedBox.shrink();
     return Semantics(
@@ -158,15 +157,16 @@ class _NavPill extends StatelessWidget {
                   ),
                 ),
                 // AnimatedSize asserts while laying out when its duration is zero.
-                if (duration > Duration.zero)
-                  AnimatedSize(
-                    duration: duration,
-                    curve: Curves.easeOutCubic,
-                    alignment: Alignment.centerLeft,
-                    child: label,
-                  )
-                else
-                  label,
+                Flexible(
+                  child: duration > Duration.zero
+                      ? AnimatedSize(
+                          duration: duration,
+                          curve: Curves.easeOutCubic,
+                          alignment: Alignment.centerLeft,
+                          child: label,
+                        )
+                      : label,
+                ),
               ],
             ),
           ),

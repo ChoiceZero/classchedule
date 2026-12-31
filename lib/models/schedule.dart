@@ -82,26 +82,32 @@ class ScheduleStatus {
   }
 }
 
-/// Minutes since local midnight, including seconds and milliseconds.
-double minuteOfDay(DateTime time) {
-  return time.hour * 60 +
-      time.minute +
-      (time.second + time.millisecond / 1000 + time.microsecond / 1000000) / 60;
-}
-
+/// The instant when the clocks of [day] show [minute]. If they skip it, the
+/// instant of the skip.
 DateTime _occurrence(DateTime day, int minute) {
-  return DateTime(day.year, day.month, day.day, minute ~/ 60, minute % 60);
+  const step = Duration(minutes: 1);
+  var time = DateTime(day.year, day.month, day.day, minute ~/ 60, minute % 60);
+  if ((time.hour * 60 + time.minute) != minute % ClassBlock.minutesPerDay) {
+    // Dart moved it past the skip by as much as the clocks move.
+    while (time.subtract(step).timeZoneOffset == time.timeZoneOffset) {
+      time = time.subtract(step);
+    }
+  }
+  return time;
 }
 
 /// The class that contains [now]. Start is inclusive, end is exclusive.
 ClassBlock? activeClassAt(Iterable<ClassBlock> classes, DateTime now) {
-  final minute = minuteOfDay(now);
   for (final block in classes) {
-    if (block.day != now.weekday) continue;
-    if (minute >= block.startMinute && minute < block.endMinute) return block;
+    if (block.day != now.weekday || hasEnded(block, now)) continue;
+    if (!_occurrence(now, block.startMinute).isAfter(now)) return block;
   }
   return null;
 }
+
+/// Whether [block], a class of today, is over at [now].
+bool hasEnded(ClassBlock block, DateTime now) =>
+    !_occurrence(now, block.endMinute).isAfter(now);
 
 /// The first occurrence strictly after [now], looking up to seven days ahead.
 /// A weekly timetable never runs out of next classes unless it is empty.
@@ -147,11 +153,10 @@ DateTime _previousEnd(Iterable<ClassBlock> classes, DateTime now) {
 /// The first class in [candidate] that collides in time with an existing one.
 ClassBlock? overlappingClass(
   Iterable<ClassBlock> classes,
-  ClassBlock candidate, {
-  String? ignoreId,
-}) {
+  ClassBlock candidate,
+) {
   for (final other in classes) {
-    if (other.id == candidate.id || other.id == ignoreId) continue;
+    if (other.id == candidate.id) continue;
     if (other.day != candidate.day) continue;
     if (candidate.startMinute < other.endMinute &&
         other.startMinute < candidate.endMinute) {

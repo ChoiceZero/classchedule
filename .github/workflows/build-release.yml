@@ -14,6 +14,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash # Fails when any command of a pipe fails. The default does not.
+
 jobs:
   plan:
     runs-on: ubuntu-latest

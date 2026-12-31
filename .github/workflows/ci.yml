@@ -25,6 +25,10 @@ jobs:
       - name: Analyze
         run: flutter analyze
       - name: Test
+        env:
+          TZ: Europe/Madrid # The clock change tests need a zone that has them. The runner uses UTC.
         run: flutter test
+      - name: Test the release script
+        run: python3 -m unittest discover .github/scripts
       - name: Build
         run: flutter build apk --debug

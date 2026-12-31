@@ -108,9 +108,9 @@ class MainActivity : FlutterActivity() {
                         ({ result.success(content) })
                     }
                 }
-            } catch (error: IOException) {
-                ({ result.error("file", error.message, null) })
-            } catch (error: SecurityException) {
+            } catch (error: Exception) {
+                // The app that provides the file can throw anything, and
+                // uncaught in a thread it would end this app.
                 ({ result.error("file", error.message, null) })
             }
             runOnUiThread(answer)

@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 /// A single weekly class. Times are stored as minute offsets so the timetable
 /// does not depend on a date or time zone.
@@ -16,6 +16,8 @@ class ClassBlock {
 
   static const int minDuration = 5;
   static const int maxDuration = 300;
+
+  /// In visible characters, as a text field counts them.
   static const int maxNameLength = 40;
   static const int minutesPerDay = 24 * 60;
 
@@ -67,7 +69,9 @@ class ClassBlock {
     if (id is! String || id.isEmpty) return null;
     if (name is! String) return null;
     final trimmed = name.trim();
-    if (trimmed.isEmpty || trimmed.length > maxNameLength) return null;
+    if (trimmed.isEmpty || trimmed.characters.length > maxNameLength) {
+      return null;
+    }
     if (day is! int || day < DateTime.monday || day > DateTime.sunday) {
       return null;
     }

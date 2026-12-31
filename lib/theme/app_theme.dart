@@ -51,11 +51,10 @@ ThemeData buildAppTheme(Brightness brightness, {Color seed = seedColor}) {
   final scheme = _buildScheme(brightness, seed);
   final isDark = brightness == Brightness.dark;
   final typography = Typography.material2025(colorScheme: scheme);
-  final baseText = (isDark ? typography.white : typography.black).apply(
+  final textTheme = (isDark ? typography.white : typography.black).apply(
     bodyColor: scheme.onSurface,
     displayColor: scheme.onSurface,
   );
-  final textTheme = baseText;
 
   const expressiveButton = ButtonStyle(
     sizeVariant: ButtonSizeVariant.medium,
@@ -88,13 +87,6 @@ ThemeData buildAppTheme(Brightness brightness, {Color seed = seedColor}) {
     textButtonTheme: TextButtonThemeData(
       style: const ButtonStyle(
         sizeVariant: ButtonSizeVariant.small,
-        shapeVariant: ButtonShapeVariant.round,
-      ),
-      variant: StyleVariant.material3Expressive,
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: const ButtonStyle(
-        sizeVariant: ButtonSizeVariant.medium,
         shapeVariant: ButtonShapeVariant.round,
       ),
       variant: StyleVariant.material3Expressive,

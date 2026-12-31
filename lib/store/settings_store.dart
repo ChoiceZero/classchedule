@@ -64,6 +64,6 @@ class SettingsStore extends ChangeNotifier {
   Future<void> _write(String key, String value) async {
     final write = _prefs.setString(key, value);
     notifyListeners();
-    if (!await write) throw const ScheduleSaveException();
+    await checkSaved(write);
   }
 }

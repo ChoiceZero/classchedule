@@ -6,23 +6,18 @@ import '../store/schedule_store.dart';
 import '../util/format.dart';
 import 'failure_dialog.dart';
 
-Future<bool?> showClassEditorSheet(
+Future<void> showClassEditorSheet(
   BuildContext context, {
   required ScheduleStore store,
   required DateTime Function() clock,
   ClassBlock? existing,
-  int? initialDay,
 }) {
-  return showModalBottomSheet<bool>(
+  return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (sheetContext) => ClassEditorSheet(
-      store: store,
-      clock: clock,
-      existing: existing,
-      initialDay: initialDay,
-    ),
+    builder: (sheetContext) =>
+        ClassEditorSheet(store: store, clock: clock, existing: existing),
   );
 }
 
@@ -60,13 +55,11 @@ class ClassEditorSheet extends StatefulWidget {
     required this.store,
     required this.clock,
     this.existing,
-    this.initialDay,
   });
 
   final ScheduleStore store;
   final DateTime Function() clock;
   final ClassBlock? existing;
-  final int? initialDay;
 
   @override
   State<ClassEditorSheet> createState() => _ClassEditorSheetState();
@@ -93,7 +86,6 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     final today = widget.clock().weekday;
     _day =
         existing?.day ??
-        widget.initialDay ??
         (today >= DateTime.monday && today <= DateTime.friday
             ? today
             : DateTime.monday);
@@ -135,11 +127,6 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
       context: context,
       initialTime: initial,
       helpText: context.l10n.classStartTime,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(alwaysUse24HourFormat: uses24HourClock(context)),
-        child: child!,
-      ),
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -171,7 +158,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
       });
       return;
     }
-    if (name.length > ClassBlock.maxNameLength) {
+    if (name.characters.length > ClassBlock.maxNameLength) {
       setState(() {
         _nameError = l10n.nameTooLong(ClassBlock.maxNameLength);
         _formError = null;
@@ -188,11 +175,6 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
     }
 
     final navigator = Navigator.of(context);
-    final range = formatTimeRangeMinutes(
-      context,
-      draft.startMinute,
-      draft.durationMinutes,
-    );
     setState(() => _busy = true);
     final ClassBlock? conflict;
     try {
@@ -205,6 +187,8 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
       return;
     }
     if (conflict != null) {
+      if (!navigator.mounted) return;
+      final range = formatTimeRange(navigator.context, conflict);
       _showSaveError(navigator, l10n.overlaps(conflict.name, range));
       return;
     }
@@ -247,7 +231,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
   void _close() {
     // The user may have dismissed the sheet while it was saving.
     if (mounted && ModalRoute.of(context)!.isCurrent) {
-      Navigator.of(context).pop(true);
+      Navigator.of(context).pop();
     }
   }
 
@@ -321,7 +305,7 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
                   ),
                   IconButton(
                     tooltip: l10n.close,
-                    onPressed: () => Navigator.of(context).pop(false),
+                    onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close_rounded),
                   ),
                 ],
@@ -367,19 +351,21 @@ class _ClassEditorSheetState extends State<ClassEditorSheet> {
               const SizedBox(height: 20),
               Text(l10n.startTime, style: textTheme.titleSmallEmphasized),
               const SizedBox(height: 10),
-              Row(
+              // Two lines when large text leaves no room for one.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
                 children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _busy ? null : _pickTime,
-                      icon: const Icon(Icons.schedule_rounded),
-                      label: Text(
-                        formatTimeValue(l10n, _startMinute, use24Hour: use24),
-                        style: textTheme.titleMediumEmphasized,
-                      ),
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : _pickTime,
+                    icon: const Icon(Icons.schedule_rounded),
+                    label: Text(
+                      formatTimeValue(l10n, _startMinute, use24Hour: use24),
+                      style: textTheme.titleMediumEmphasized,
                     ),
                   ),
-                  const SizedBox(width: 12),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
