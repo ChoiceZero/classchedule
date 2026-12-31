@@ -145,8 +145,50 @@ void main() {
       expect(status.progress, 0);
     });
 
-    test('minuteOfDay includes seconds as a fraction', () {
-      expect(minuteOfDay(mon(8, 30, 30)), closeTo(510.5, 0.0001));
+    group('when the clocks change', () {
+      final madrid =
+          DateTime(2027, 3, 28, 4).difference(DateTime(2027, 3, 28, 1)) ==
+              const Duration(hours: 2) &&
+          DateTime(2027, 10, 31, 4).difference(DateTime(2027, 10, 31, 1)) ==
+              const Duration(hours: 4);
+      final skip = madrid ? false : 'needs TZ=Europe/Madrid';
+
+      test('a class that starts in the skipped hour starts at the skip', () {
+        final classes = [
+          block(id: 'lost', day: DateTime.sunday, start: 135, duration: 15),
+          block(id: 'half', day: DateTime.sunday, start: 150, duration: 60),
+        ];
+        final before = ScheduleStatus.at(classes, DateTime(2027, 3, 28, 1, 50));
+        expect(before.current, isNull);
+        expect(before.remainingRest, const Duration(minutes: 10));
+
+        final during = ScheduleStatus.at(classes, DateTime(2027, 3, 28, 3, 15));
+        expect(during.current?.id, 'half');
+        expect(during.remainingInClass, const Duration(minutes: 15));
+        expect(during.progress, closeTo(0.5, 0.0001));
+        // Not the class that is already running, nor the one without time.
+        expect(during.nextStart, DateTime(2027, 4, 4, 2, 15));
+      }, skip: skip);
+
+      test('a class in the repeated hour runs once', () {
+        final classes = [block(day: DateTime.sunday, start: 150, duration: 30)];
+        final start = DateTime(2027, 10, 31, 2, 30);
+        for (final (minutes, active) in [
+          (-1, false),
+          (0, true),
+          (40, true),
+          (89, true),
+          (90, false),
+        ]) {
+          final now = start.add(Duration(minutes: minutes));
+          final status = ScheduleStatus.at(classes, now);
+          expect(status.inClass, active, reason: '$minutes');
+          expect(hasEnded(classes.single, now), minutes >= 90);
+          if (active) {
+            expect(status.progress, closeTo(minutes / 90, 0.0001));
+          }
+        }
+      }, skip: skip);
     });
   });
 
@@ -190,7 +232,7 @@ void main() {
       );
     });
 
-    test('different day or same id with ignoreId is not a conflict', () {
+    test('a different day is not a conflict', () {
       final existing = [
         block(id: 'a', day: DateTime.monday, start: 9 * 60, duration: 60),
       ];
@@ -198,14 +240,6 @@ void main() {
         overlappingClass(
           existing,
           block(id: 'b', day: DateTime.tuesday, start: 9 * 60, duration: 60),
-        ),
-        isNull,
-      );
-      expect(
-        overlappingClass(
-          existing,
-          block(id: 'b', day: DateTime.monday, start: 9 * 60, duration: 60),
-          ignoreId: 'a',
         ),
         isNull,
       );
@@ -261,6 +295,9 @@ void main() {
         ClassBlock.tryParse({...block().toJson(), 'name': 'a' * 41}),
         isNull,
       );
+      // The editor counts an emoji as one character too.
+      final emoji = block(name: '👩‍🔬' * 40);
+      expect(ClassBlock.tryParse(emoji.toJson()), emoji);
     });
   });
 
@@ -319,7 +356,7 @@ void main() {
         final prefs = await SharedPreferences.getInstance();
         final store = ScheduleStore(prefs);
         await store.load();
-        await store.clearAll();
+        await store.replaceAll(const []);
         expect(store.classes, isEmpty);
 
         final reloaded = ScheduleStore(prefs);

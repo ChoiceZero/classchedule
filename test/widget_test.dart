@@ -10,6 +10,7 @@ import 'package:classchedule/store/settings_store.dart';
 import 'package:classchedule/theme/app_theme.dart';
 import 'package:classchedule/util/device.dart';
 import 'package:classchedule/widgets/class_card.dart';
+import 'package:classchedule/widgets/wavy_progress.dart';
 import 'package:classchedule/screens/error_page.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,6 +33,14 @@ class FlakyPrefs implements SharedPreferences {
   final Map<String, String> saved = {};
   bool failing = false;
 
+  /// While set too, a write throws, as it does when the platform fails.
+  bool throwing = false;
+
+  bool get _failed {
+    if (failing && throwing) throw PlatformException(code: 'storage');
+    return failing;
+  }
+
   /// While set, writes wait for it.
   Completer<void>? gate;
 
@@ -41,20 +50,23 @@ class FlakyPrefs implements SharedPreferences {
   @override
   Future<bool> setString(String key, String value) async {
     await gate?.future;
-    if (!failing) saved[key] = value;
-    return !failing;
+    if (_failed) return false;
+    saved[key] = value;
+    return true;
   }
 
   @override
   Future<bool> remove(String key) async {
-    if (!failing) saved.remove(key);
-    return !failing;
+    if (_failed) return false;
+    saved.remove(key);
+    return true;
   }
 
   @override
   Future<bool> clear() async {
-    if (!failing) saved.clear();
-    return !failing;
+    if (_failed) return false;
+    saved.clear();
+    return true;
   }
 
   @override
@@ -218,7 +230,10 @@ void main() {
     await tester.tap(save);
     await tester.pump();
 
-    expect(find.textContaining('Overlaps Physics'), findsOneWidget);
+    expect(
+      find.textContaining('Overlaps Physics at 8:15 AM – 9:05 AM'),
+      findsOneWidget,
+    );
     expect(store.classes.length, sampleWeek.length);
     final math = store.byId('sample-mon-math')!;
     expect(math.day, DateTime.monday);
@@ -340,6 +355,24 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  test('every change reports a write that throws', () async {
+    final prefs = FlakyPrefs()..saved[ScheduleStore.storageKey] = 'damaged';
+    final store = ScheduleStore(prefs);
+    await store.load();
+    prefs
+      ..failing = true
+      ..throwing = true;
+    for (final change in [
+      () => store.replaceAll(sampleWeek),
+      store.discardDamaged,
+      store.eraseAll,
+      () => SettingsStore(prefs).setCloudBackup(false),
+    ]) {
+      await expectLater(change(), throwsA(isA<ScheduleSaveException>()));
+    }
+    expect(store.damaged, 'damaged');
+  });
+
   test('a change made during one that fails keeps the saved classes', () async {
     final prefs = FlakyPrefs();
     final store = ScheduleStore(prefs);
@@ -352,7 +385,7 @@ void main() {
       durationMinutes: 50,
     );
     prefs.failing = true;
-    final both = [store.clearAll(), store.saveClass(art)];
+    final both = [store.replaceAll(const []), store.saveClass(art)];
     for (final change in both) {
       await expectLater(change, throwsA(isA<ScheduleSaveException>()));
     }
@@ -366,7 +399,7 @@ void main() {
     final taken = store.classes.first;
     final late = taken.toJson()..['id'] = 'late';
     prefs.failing = true;
-    final clearing = store.clearAll();
+    final clearing = store.replaceAll(const []);
     final failed = expectLater(clearing, throwsA(isA<ScheduleSaveException>()));
     final saving = store.saveClass(ClassBlock.tryParse(late)!);
     await failed;
@@ -383,7 +416,7 @@ void main() {
     await store.removeClass(removed);
 
     prefs.gate = Completer();
-    final clearing = store.clearAll();
+    final clearing = store.replaceAll(const []);
     final restoring = expectLater(
       store.restoreClass(removed),
       throwsA(isA<TimetableChangedException>()),
@@ -414,7 +447,7 @@ void main() {
     await expectLater(store.removeClass(mine), stale);
     expect(store.classes, sampleWeek);
 
-    await store.clearAll();
+    await store.replaceAll(const []);
     await expectLater(store.saveClass(stock, edited: stock), stale);
     expect(store.classes, isEmpty);
   });
@@ -662,6 +695,55 @@ void main() {
     expect(find.text('26 clases'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a phone in another language gets English', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('it', 'IT')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await tester.pumpWidget(
+      ClasscheduleApp(
+        store: await makeStore(),
+        settings: SettingsStore(FlakyPrefs()),
+        clock: () => DateTime(2026, 12, 24, 10, 20),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Week overview'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the progress wave stays inside its box', (tester) async {
+    await tester.pumpWidget(
+      const Center(
+        child: SizedBox(
+          width: 276,
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: WavyProgress(
+              progress: 0.4,
+              color: Colors.black,
+              trackColor: Colors.grey,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final ends = <double>[];
+    expect(
+      find.descendant(
+        of: find.byType(WavyProgress),
+        matching: find.byType(CustomPaint),
+      ),
+      paints..everything((method, arguments) {
+        if (method == #drawPath) {
+          ends.add((arguments.first as Path).getBounds().right);
+        }
+        return true;
+      }),
+    );
+    expect(ends, [276, closeTo(276 * 0.4, 0.01)]);
   });
 
   testWidgets('theme and colors can be changed and are kept', (tester) async {
@@ -963,7 +1045,7 @@ void main() {
     expect(store.classes, [sampleWeek.first]);
 
     // A change overwrites the timetable, but the copy outlives it.
-    await store.clearAll();
+    await store.replaceAll(const []);
     final reloaded = ScheduleStore(prefs);
     await reloaded.load();
     expect(reloaded.damaged, raw);

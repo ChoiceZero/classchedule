@@ -24,6 +24,17 @@ class TimetableChangedException implements Exception {
   String toString() => 'The timetable has changed meanwhile.';
 }
 
+/// Waits for a [write] to the preferences. Throws a [ScheduleSaveException] if
+/// it fails.
+Future<void> checkSaved(Future<bool> write) async {
+  try {
+    if (await write) return;
+  } on Exception {
+    // Reported below, like a write that returns false.
+  }
+  throw const ScheduleSaveException();
+}
+
 /// Owns the weekly timetable and keeps it in local preferences.
 ///
 /// Every change throws a [ScheduleSaveException] when it can't be saved.
@@ -43,8 +54,6 @@ class ScheduleStore extends ChangeNotifier {
   final Set<ClassBlock> _removed = {};
 
   List<ClassBlock> get classes => List.unmodifiable(_classes);
-
-  bool get isEmpty => _classes.isEmpty;
 
   /// Whether the user has not chosen a first week yet. An emptied timetable is
   /// not new.
@@ -75,7 +84,7 @@ class ScheduleStore extends ChangeNotifier {
   /// Forgets [damaged] and keeps the classes that could be read.
   Future<void> discardDamaged() => _inTurn(() async {
     await _commit(_classes);
-    if (!await _prefs.remove(damagedKey)) throw const ScheduleSaveException();
+    await checkSaved(_prefs.remove(damagedKey));
     _damaged = null;
     notifyListeners();
   });
@@ -87,11 +96,6 @@ class ScheduleStore extends ChangeNotifier {
     return null;
   }
 
-  /// The existing class that would collide with [draft], if any.
-  ClassBlock? overlapFor(ClassBlock draft) {
-    return overlappingClass(_classes, draft);
-  }
-
   /// Adds [block], or replaces the class with its id. Returns the class that
   /// already takes its time, in which case nothing changes, or null once saved.
   /// Throws a [TimetableChangedException] if [edited], the class as the user opened
@@ -99,7 +103,7 @@ class ScheduleStore extends ChangeNotifier {
   Future<ClassBlock?> saveClass(ClassBlock block, {ClassBlock? edited}) =>
       _inTurn(() async {
         if (edited != null) _requireUnchanged(edited);
-        final conflict = overlapFor(block);
+        final conflict = overlappingClass(_classes, block);
         if (conflict != null) return conflict;
         final index = _classes.indexWhere((item) => item.id == block.id);
         final next = List<ClassBlock>.of(_classes);
@@ -128,7 +132,7 @@ class ScheduleStore extends ChangeNotifier {
   /// a [TimetableChangedException] if its week was cleared or replaced.
   Future<ClassBlock?> restoreClass(ClassBlock block) => _inTurn(() async {
     if (!_removed.contains(block)) throw const TimetableChangedException();
-    final conflict = overlapFor(block);
+    final conflict = overlappingClass(_classes, block);
     if (conflict != null) return conflict;
     await _commit([..._classes, block]);
     _removed.remove(block);
@@ -155,8 +159,6 @@ class ScheduleStore extends ChangeNotifier {
     });
   }
 
-  Future<void> clearAll() => replaceAll(const []);
-
   /// Adds [blocks] as new classes. Returns how many were left out because
   /// their time is taken.
   Future<int> addAll(List<ClassBlock> blocks) => _inTurn(() async {
@@ -172,7 +174,7 @@ class ScheduleStore extends ChangeNotifier {
 
   /// Deletes everything the app has saved, the settings too.
   Future<void> eraseAll() => _inTurn(() async {
-    if (!await _prefs.clear()) throw const ScheduleSaveException();
+    await checkSaved(_prefs.clear());
     _classes = const [];
     _isNew = true;
     _damaged = null;
@@ -190,19 +192,11 @@ class ScheduleStore extends ChangeNotifier {
   /// Saves [next], then shows it, so nobody acts on a week that may not be
   /// kept. Call it only from [_inTurn].
   Future<void> _commit(List<ClassBlock> next) async {
-    if (!await _write(next)) throw const ScheduleSaveException();
+    final encoded = jsonEncode([for (final block in next) block.toJson()]);
+    await checkSaved(_prefs.setString(storageKey, encoded));
     _classes = next;
     _isNew = false;
     notifyListeners();
-  }
-
-  Future<bool> _write(List<ClassBlock> classes) async {
-    final encoded = jsonEncode([for (final block in classes) block.toJson()]);
-    try {
-      return await _prefs.setString(storageKey, encoded);
-    } on Exception {
-      return false;
-    }
   }
 
   /// The classes in [raw], and whether that is all of them.

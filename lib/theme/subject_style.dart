@@ -20,17 +20,14 @@ class SubjectStyle {
 }
 
 enum _SubjectFamily {
-  science('science'),
-  language('language'),
-  math('math'),
-  humanities('humanities'),
-  arts('arts'),
-  computing('computing'),
-  sport('sport'),
-  general('general');
-
-  const _SubjectFamily(this.label);
-  final String label;
+  science,
+  language,
+  math,
+  humanities,
+  arts,
+  computing,
+  sport,
+  general,
 }
 
 const Map<String, _SubjectFamily> _keywords = {
@@ -189,170 +186,138 @@ const Map<String, String> _plainLetters = {
 /// "Educación Física" is sport, although "Física" alone is science.
 final RegExp _physicalEducation = RegExp(r'\bed\w*\W+(fisica|physique)');
 
-final Map<_SubjectFamily, List<SubjectStyle>> _lightStyles = {
-  _SubjectFamily.science: [
-    SubjectStyle(
-      soft: Color(0xFFD4F3EC),
-      onSoft: Color(0xFF064E47),
-      strong: Color(0xFF006A61),
-      onStrong: Colors.white,
-      icon: Icons.biotech_rounded,
-      shape: MaterialShapes.cookie9Sided,
-    ),
-  ],
-  _SubjectFamily.language: [
-    SubjectStyle(
-      soft: Color(0xFFFFE3C7),
-      onSoft: Color(0xFF5D3600),
-      strong: Color(0xFF9A4F00),
-      onStrong: Colors.white,
-      icon: Icons.menu_book_rounded,
-      shape: MaterialShapes.clover4Leaf,
-    ),
-  ],
-  _SubjectFamily.math: [
-    SubjectStyle(
-      soft: Color(0xFFD7EAFE),
-      onSoft: Color(0xFF163E63),
-      strong: Color(0xFF2C6494),
-      onStrong: Colors.white,
-      icon: Icons.calculate_rounded,
-      shape: MaterialShapes.puffyDiamond,
-    ),
-  ],
-  _SubjectFamily.humanities: [
-    SubjectStyle(
-      soft: Color(0xFFEADDFF),
-      onSoft: Color(0xFF3C2868),
-      strong: Color(0xFF6547A5),
-      onStrong: Colors.white,
-      icon: Icons.history_edu_rounded,
-      shape: MaterialShapes.flower,
-    ),
-  ],
-  _SubjectFamily.arts: [
-    SubjectStyle(
-      soft: Color(0xFFFFDDE6),
-      onSoft: Color(0xFF621C36),
-      strong: Color(0xFFA63D5E),
-      onStrong: Colors.white,
-      icon: Icons.palette_rounded,
-      shape: MaterialShapes.cookie7Sided,
-    ),
-  ],
-  _SubjectFamily.computing: [
-    SubjectStyle(
-      soft: Color(0xFFE7F2C5),
-      onSoft: Color(0xFF334800),
-      strong: Color(0xFF4F6B1F),
-      onStrong: Colors.white,
-      icon: Icons.computer_rounded,
-      shape: MaterialShapes.softBurst,
-    ),
-  ],
-  _SubjectFamily.sport: [
-    SubjectStyle(
-      soft: Color(0xFFD4F3EC),
-      onSoft: Color(0xFF064E47),
-      strong: Color(0xFF006A61),
-      onStrong: Colors.white,
-      icon: Icons.sports_basketball_rounded,
-      shape: MaterialShapes.cookie9Sided,
-    ),
-  ],
-  _SubjectFamily.general: [
-    SubjectStyle(
-      soft: Color(0xFFD7EAFE),
-      onSoft: Color(0xFF163E63),
-      strong: Color(0xFF2C6494),
-      onStrong: Colors.white,
-      icon: Icons.auto_stories_rounded,
-      shape: MaterialShapes.clover4Leaf,
-    ),
-  ],
+final Map<_SubjectFamily, SubjectStyle> _lightStyles = {
+  _SubjectFamily.science: SubjectStyle(
+    soft: Color(0xFFD4F3EC),
+    onSoft: Color(0xFF064E47),
+    strong: Color(0xFF006A61),
+    onStrong: Colors.white,
+    icon: Icons.biotech_rounded,
+    shape: MaterialShapes.cookie9Sided,
+  ),
+  _SubjectFamily.language: SubjectStyle(
+    soft: Color(0xFFFFE3C7),
+    onSoft: Color(0xFF5D3600),
+    strong: Color(0xFF9A4F00),
+    onStrong: Colors.white,
+    icon: Icons.menu_book_rounded,
+    shape: MaterialShapes.clover4Leaf,
+  ),
+  _SubjectFamily.math: SubjectStyle(
+    soft: Color(0xFFD7EAFE),
+    onSoft: Color(0xFF163E63),
+    strong: Color(0xFF2C6494),
+    onStrong: Colors.white,
+    icon: Icons.calculate_rounded,
+    shape: MaterialShapes.puffyDiamond,
+  ),
+  _SubjectFamily.humanities: SubjectStyle(
+    soft: Color(0xFFEADDFF),
+    onSoft: Color(0xFF3C2868),
+    strong: Color(0xFF6547A5),
+    onStrong: Colors.white,
+    icon: Icons.history_edu_rounded,
+    shape: MaterialShapes.flower,
+  ),
+  _SubjectFamily.arts: SubjectStyle(
+    soft: Color(0xFFFFDDE6),
+    onSoft: Color(0xFF621C36),
+    strong: Color(0xFFA63D5E),
+    onStrong: Colors.white,
+    icon: Icons.palette_rounded,
+    shape: MaterialShapes.cookie7Sided,
+  ),
+  _SubjectFamily.computing: SubjectStyle(
+    soft: Color(0xFFE7F2C5),
+    onSoft: Color(0xFF334800),
+    strong: Color(0xFF4F6B1F),
+    onStrong: Colors.white,
+    icon: Icons.computer_rounded,
+    shape: MaterialShapes.softBurst,
+  ),
+  _SubjectFamily.sport: SubjectStyle(
+    soft: Color(0xFFD4F3EC),
+    onSoft: Color(0xFF064E47),
+    strong: Color(0xFF006A61),
+    onStrong: Colors.white,
+    icon: Icons.sports_basketball_rounded,
+    shape: MaterialShapes.cookie9Sided,
+  ),
+  _SubjectFamily.general: SubjectStyle(
+    soft: Color(0xFFD7EAFE),
+    onSoft: Color(0xFF163E63),
+    strong: Color(0xFF2C6494),
+    onStrong: Colors.white,
+    icon: Icons.auto_stories_rounded,
+    shape: MaterialShapes.clover4Leaf,
+  ),
 };
 
-final Map<_SubjectFamily, List<SubjectStyle>> _darkStyles = {
-  _SubjectFamily.science: [
-    SubjectStyle(
-      soft: Color(0xFF123C38),
-      onSoft: Color(0xFFB8F3EB),
-      strong: Color(0xFF82D5CA),
-      onStrong: Color(0xFF003732),
-      icon: Icons.biotech_rounded,
-      shape: MaterialShapes.cookie9Sided,
-    ),
-  ],
-  _SubjectFamily.language: [
-    SubjectStyle(
-      soft: Color(0xFF4A2C08),
-      onSoft: Color(0xFFFFDCBE),
-      strong: Color(0xFFFFB86A),
-      onStrong: Color(0xFF492900),
-      icon: Icons.menu_book_rounded,
-      shape: MaterialShapes.clover4Leaf,
-    ),
-  ],
-  _SubjectFamily.math: [
-    SubjectStyle(
-      soft: Color(0xFF163650),
-      onSoft: Color(0xFFC3E8FE),
-      strong: Color(0xFFA7CCE1),
-      onStrong: Color(0xFF0F3444),
-      icon: Icons.calculate_rounded,
-      shape: MaterialShapes.puffyDiamond,
-    ),
-  ],
-  _SubjectFamily.humanities: [
-    SubjectStyle(
-      soft: Color(0xFF342452),
-      onSoft: Color(0xFFE8DCFF),
-      strong: Color(0xFFCBB8F5),
-      onStrong: Color(0xFF2F1B52),
-      icon: Icons.history_edu_rounded,
-      shape: MaterialShapes.flower,
-    ),
-  ],
-  _SubjectFamily.arts: [
-    SubjectStyle(
-      soft: Color(0xFF4F2033),
-      onSoft: Color(0xFFFFD9E2),
-      strong: Color(0xFFFFB1C8),
-      onStrong: Color(0xFF5E1130),
-      icon: Icons.palette_rounded,
-      shape: MaterialShapes.cookie7Sided,
-    ),
-  ],
-  _SubjectFamily.computing: [
-    SubjectStyle(
-      soft: Color(0xFF293B12),
-      onSoft: Color(0xFFDDF2B2),
-      strong: Color(0xFFBBD47E),
-      onStrong: Color(0xFF243300),
-      icon: Icons.computer_rounded,
-      shape: MaterialShapes.softBurst,
-    ),
-  ],
-  _SubjectFamily.sport: [
-    SubjectStyle(
-      soft: Color(0xFF123C38),
-      onSoft: Color(0xFFB8F3EB),
-      strong: Color(0xFF82D5CA),
-      onStrong: Color(0xFF003732),
-      icon: Icons.sports_basketball_rounded,
-      shape: MaterialShapes.cookie9Sided,
-    ),
-  ],
-  _SubjectFamily.general: [
-    SubjectStyle(
-      soft: Color(0xFF163650),
-      onSoft: Color(0xFFC3E8FE),
-      strong: Color(0xFFA7CCE1),
-      onStrong: Color(0xFF0F3444),
-      icon: Icons.auto_stories_rounded,
-      shape: MaterialShapes.clover4Leaf,
-    ),
-  ],
+final Map<_SubjectFamily, SubjectStyle> _darkStyles = {
+  _SubjectFamily.science: SubjectStyle(
+    soft: Color(0xFF123C38),
+    onSoft: Color(0xFFB8F3EB),
+    strong: Color(0xFF82D5CA),
+    onStrong: Color(0xFF003732),
+    icon: Icons.biotech_rounded,
+    shape: MaterialShapes.cookie9Sided,
+  ),
+  _SubjectFamily.language: SubjectStyle(
+    soft: Color(0xFF4A2C08),
+    onSoft: Color(0xFFFFDCBE),
+    strong: Color(0xFFFFB86A),
+    onStrong: Color(0xFF492900),
+    icon: Icons.menu_book_rounded,
+    shape: MaterialShapes.clover4Leaf,
+  ),
+  _SubjectFamily.math: SubjectStyle(
+    soft: Color(0xFF163650),
+    onSoft: Color(0xFFC3E8FE),
+    strong: Color(0xFFA7CCE1),
+    onStrong: Color(0xFF0F3444),
+    icon: Icons.calculate_rounded,
+    shape: MaterialShapes.puffyDiamond,
+  ),
+  _SubjectFamily.humanities: SubjectStyle(
+    soft: Color(0xFF342452),
+    onSoft: Color(0xFFE8DCFF),
+    strong: Color(0xFFCBB8F5),
+    onStrong: Color(0xFF2F1B52),
+    icon: Icons.history_edu_rounded,
+    shape: MaterialShapes.flower,
+  ),
+  _SubjectFamily.arts: SubjectStyle(
+    soft: Color(0xFF4F2033),
+    onSoft: Color(0xFFFFD9E2),
+    strong: Color(0xFFFFB1C8),
+    onStrong: Color(0xFF5E1130),
+    icon: Icons.palette_rounded,
+    shape: MaterialShapes.cookie7Sided,
+  ),
+  _SubjectFamily.computing: SubjectStyle(
+    soft: Color(0xFF293B12),
+    onSoft: Color(0xFFDDF2B2),
+    strong: Color(0xFFBBD47E),
+    onStrong: Color(0xFF243300),
+    icon: Icons.computer_rounded,
+    shape: MaterialShapes.softBurst,
+  ),
+  _SubjectFamily.sport: SubjectStyle(
+    soft: Color(0xFF123C38),
+    onSoft: Color(0xFFB8F3EB),
+    strong: Color(0xFF82D5CA),
+    onStrong: Color(0xFF003732),
+    icon: Icons.sports_basketball_rounded,
+    shape: MaterialShapes.cookie9Sided,
+  ),
+  _SubjectFamily.general: SubjectStyle(
+    soft: Color(0xFF163650),
+    onSoft: Color(0xFFC3E8FE),
+    strong: Color(0xFFA7CCE1),
+    onStrong: Color(0xFF0F3444),
+    icon: Icons.auto_stories_rounded,
+    shape: MaterialShapes.clover4Leaf,
+  ),
 };
 
 _SubjectFamily _familyFor(String name) {
@@ -379,19 +344,11 @@ _SubjectFamily _familyFor(String name) {
   return _SubjectFamily.general;
 }
 
-final Map<String, SubjectStyle> _lightCache = {};
-final Map<String, SubjectStyle> _darkCache = {};
-
 /// Picks a stable pastel palette and icon for [name] in the current brightness.
-SubjectStyle styleForSubject(String name, Brightness brightness) {
-  final family = _familyFor(name);
-  final cache = brightness == Brightness.dark ? _darkCache : _lightCache;
-  return cache.putIfAbsent(
-    family.label,
-    () => (brightness == Brightness.dark ? _darkStyles : _lightStyles)[family]!
-        .first,
-  );
-}
+SubjectStyle styleForSubject(String name, Brightness brightness) =>
+    (brightness == Brightness.dark ? _darkStyles : _lightStyles)[_familyFor(
+      name,
+    )]!;
 
 SubjectStyle styleFor(BuildContext context, String name) {
   return styleForSubject(name, Theme.of(context).brightness);

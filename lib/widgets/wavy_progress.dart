@@ -67,26 +67,14 @@ class _WavyProgressPainter extends CustomPainter {
     if (size.width <= 0 || size.height <= 0) return;
     final midY = size.height / 2;
     final amplitude = 4.2 * (1 - progress);
-    final wavelength = 34.0;
-    final phases = (size.width / wavelength).ceil() + 2;
-
-    Path wave() {
+    double waveY(double x) => midY - amplitude * math.sin(x / 34 * math.pi);
+    Path waveTo(double end) {
       final path = Path()..moveTo(0, midY);
-      if (amplitude <= 0.05) {
-        path.lineTo(size.width, midY);
-        return path;
+      for (var x = 2.0; x < end; x += 2) {
+        path.lineTo(x, waveY(x));
       }
-      for (var i = 0; i < phases; i++) {
-        final startX = i * wavelength;
-        final controlX = startX + wavelength / 2;
-        final nextX = startX + wavelength;
-        final up = i.isEven ? -amplitude : amplitude;
-        path.quadraticBezierTo(controlX, midY + up * 2, nextX, midY);
-      }
-      return path;
+      return path..lineTo(end, waveY(end));
     }
-
-    final fullWave = wave();
 
     final trackPaint = Paint()
       ..color = trackColor
@@ -94,27 +82,20 @@ class _WavyProgressPainter extends CustomPainter {
       ..strokeWidth = 5
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(fullWave, trackPaint);
+    canvas.drawPath(waveTo(size.width), trackPaint);
 
     final x = size.width * progress;
     if (x <= 0.5) return;
-    canvas.save();
-    canvas.clipRect(Rect.fromLTWH(0, 0, x, size.height));
     final activePaint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 9
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(fullWave, activePaint);
-    canvas.restore();
+    canvas.drawPath(waveTo(x), activePaint);
 
     // Leading dot gives the moving edge a soft landing point.
-    final dotPaint = Paint()..color = color;
-    final y = amplitude <= 0.05
-        ? midY
-        : midY + amplitude * math.sin(x / wavelength * math.pi * 2);
-    canvas.drawCircle(Offset(x.clamp(0, size.width), y), 5.5, dotPaint);
+    canvas.drawCircle(Offset(x, waveY(x)), 5.5, Paint()..color = color);
   }
 
   @override

@@ -139,7 +139,7 @@ class _WeekPageState extends State<WeekPage> {
         final l10n = sheetContext.l10n;
         return SafeArea(
           top: false,
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -353,14 +353,15 @@ class _WeekSummary extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(
-                      context.l10n.thisWeek,
-                      style: textTheme.labelSmallEmphasized?.copyWith(
-                        color: scheme.onPrimaryContainer,
-                        letterSpacing: 1.2,
+                    Expanded(
+                      child: Text(
+                        context.l10n.thisWeek,
+                        style: textTheme.labelSmallEmphasized?.copyWith(
+                          color: scheme.onPrimaryContainer,
+                          letterSpacing: 1.2,
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -382,14 +383,14 @@ class _WeekSummary extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 14),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                Wrap(
+                  spacing: 28,
+                  runSpacing: 10,
                   children: [
                     _SummaryStat(
                       value: formatDuration(totalMinutes),
                       label: context.l10n.scheduledTime,
                     ),
-                    const SizedBox(width: 28),
                     _SummaryStat(
                       value: context.l10n.dayCount(activeDays),
                       label: context.l10n.schoolDays,
@@ -477,7 +478,6 @@ class _DaySection extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final date = dateForDayInWeek(weekStart, day);
     final isToday = now.weekday == day;
-    final minute = minuteOfDay(now);
     final current = isToday ? activeClassAt(blocks, now) : null;
 
     return Padding(
@@ -487,20 +487,26 @@ class _DaySection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                weekdayName(context.l10n, day),
-                style: textTheme.titleLargeEmphasized?.copyWith(
-                  color: isToday ? scheme.primary : scheme.onSurface,
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      weekdayName(context.l10n, day),
+                      style: textTheme.titleLargeEmphasized?.copyWith(
+                        color: isToday ? scheme.primary : scheme.onSurface,
+                      ),
+                    ),
+                    Text(
+                      formatShortDate(context.l10n, date),
+                      style: textTheme.labelLarge?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Text(
-                formatShortDate(context.l10n, date),
-                style: textTheme.labelLarge?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              const Spacer(),
               if (isToday)
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -541,7 +547,7 @@ class _DaySection extends StatelessWidget {
                     ? null
                     : current?.id == blocks[i].id
                     ? ClassBadge.now
-                    : (minute >= blocks[i].endMinute ? ClassBadge.done : null),
+                    : (hasEnded(blocks[i], now) ? ClassBadge.done : null),
                 onTap: () => onEdit(blocks[i]),
               ),
             ],
@@ -577,10 +583,12 @@ class _RestDayRow extends StatelessWidget {
             color: scheme.onSurfaceVariant,
           ),
           const SizedBox(width: 10),
-          Text(
-            isWeekend ? context.l10n.weekendRest : context.l10n.noClassesRest,
-            style: textTheme.bodyMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
+          Expanded(
+            child: Text(
+              isWeekend ? context.l10n.weekendRest : context.l10n.noClassesRest,
+              style: textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
           ),
         ],

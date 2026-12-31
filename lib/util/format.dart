@@ -61,17 +61,10 @@ String formatClockValue(
   return '$hour12:${twoDigits(time.minute)}:$seconds $suffix';
 }
 
-String formatTimeRange(BuildContext context, ClassBlock block) =>
-    formatTimeRangeMinutes(context, block.startMinute, block.durationMinutes);
-
-String formatTimeRangeMinutes(
-  BuildContext context,
-  int startMinute,
-  int durationMinutes,
-) {
+String formatTimeRange(BuildContext context, ClassBlock block) {
   final use24 = uses24HourClock(context);
-  return '${formatTimeValue(context.l10n, startMinute, use24Hour: use24)} – '
-      '${formatTimeValue(context.l10n, startMinute + durationMinutes, use24Hour: use24)}';
+  return '${formatTimeValue(context.l10n, block.startMinute, use24Hour: use24)} – '
+      '${formatTimeValue(context.l10n, block.endMinute, use24Hour: use24)}';
 }
 
 /// Human duration for a whole number of minutes, e.g. "45 min", "1 h 30 min".
@@ -83,23 +76,14 @@ String formatDuration(int totalMinutes) {
   return '$hours h ${twoDigits(minutes)} min';
 }
 
-int ceilMinutes(Duration duration) {
-  if (duration <= Duration.zero) return 0;
-  return math.max(
+/// Compact large countdown such as "42 min", "1 h 05 min" or "2 d 18 h".
+String formatRemaining(AppLocalizations l10n, Duration duration) {
+  final totalMinutes = math.max(
     1,
     (duration.inMilliseconds / Duration.millisecondsPerMinute).ceil(),
   );
-}
-
-/// Compact large countdown such as "42 min", "1 h 05 min" or "2 d 18 h".
-String formatRemaining(AppLocalizations l10n, Duration duration) {
-  final totalMinutes = math.max(1, ceilMinutes(duration));
-  if (totalMinutes < 60) return '$totalMinutes min';
   final hours = totalMinutes ~/ 60;
-  final minutes = totalMinutes % 60;
-  if (hours < 24) {
-    return minutes == 0 ? '$hours h' : '$hours h ${twoDigits(minutes)} min';
-  }
+  if (hours < 24) return formatDuration(totalMinutes);
   final days = hours ~/ 24;
   final extraHours = hours % 24;
   return extraHours == 0
@@ -162,6 +146,3 @@ DateTime dateForDayInWeek(DateTime weekStart, int weekday) {
     weekStart.day + (weekday - 1),
   );
 }
-
-/// Minutes since midnight, rounded down, for display in the live clock.
-int minuteOf(DateTime time) => time.hour * 60 + time.minute;

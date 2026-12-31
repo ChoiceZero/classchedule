@@ -142,18 +142,12 @@ class _NowPageState extends State<NowPage> {
                   style: textTheme.titleLargeEmphasized,
                 ),
                 const SizedBox(height: 12),
-                if (status.next != null && status.nextStart != null)
-                  _UpNextCard(
-                    block: status.next!,
-                    start: status.nextStart!,
-                    now: now,
-                    onTap: () => widget.onEditClass(status.next!),
-                  )
-                else
-                  _SoftNote(
-                    icon: Icons.check_circle_rounded,
-                    text: context.l10n.nothingNext,
-                  ),
+                _UpNextCard(
+                  block: status.next!,
+                  start: status.nextStart!,
+                  now: now,
+                  onTap: () => widget.onEditClass(status.next!),
+                ),
                 const SizedBox(height: 26),
                 Text(context.l10n.today, style: textTheme.titleLargeEmphasized),
                 const SizedBox(height: 12),
@@ -167,10 +161,7 @@ class _NowPageState extends State<NowPage> {
                     blocks: todayBlocks,
                     now: now,
                     currentId: status.current?.id,
-                    nextId:
-                        status.next != null &&
-                            status.nextStart != null &&
-                            _sameDay(status.nextStart!, now)
+                    nextId: _sameDay(status.nextStart!, now)
                         ? status.next!.id
                         : null,
                     onEdit: widget.onEditClass,
@@ -322,6 +313,7 @@ class _ActiveClassHero extends StatelessWidget {
   }
 }
 
+/// Only for a timetable with classes, which always has a next one.
 class _RestHero extends StatelessWidget {
   const _RestHero({required this.status});
 
@@ -331,25 +323,15 @@ class _RestHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final next = status.next;
-    final nextStart = status.nextStart;
-    final remainingRest = status.remainingRest;
+    final next = status.next!;
+    final nextStart = status.nextStart!;
     final use24 = uses24HourClock(context);
     final fg = scheme.onSecondaryContainer;
     final l10n = context.l10n;
 
-    final String helper;
-    final String? nextLabel;
-    if (next != null && nextStart != null) {
-      helper = l10n.breakBefore(next.name);
-      final startLabel =
-          '${formatDayLabel(l10n, status.now, nextStart)}, '
-          '${formatTimeValue(l10n, nextStart.hour * 60 + nextStart.minute, use24Hour: use24)}';
-      nextLabel = l10n.nextClass(next.name, startLabel);
-    } else {
-      helper = l10n.noneScheduledToday;
-      nextLabel = null;
-    }
+    final startLabel =
+        '${formatDayLabel(l10n, status.now, nextStart)}, '
+        '${formatTimeValue(l10n, nextStart.hour * 60 + nextStart.minute, use24Hour: use24)}';
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(36),
@@ -405,57 +387,53 @@ class _RestHero extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  helper,
+                  l10n.breakBefore(next.name),
                   style: textTheme.bodyMedium?.copyWith(
                     color: fg.withValues(alpha: 0.85),
                   ),
                 ),
                 const SizedBox(height: 22),
-                if (remainingRest != null) ...[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          formatRemaining(l10n, remainingRest),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.displaySmallEmphasized?.copyWith(
-                            color: fg,
-                          ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        formatRemaining(l10n, status.remainingRest!),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.displaySmallEmphasized?.copyWith(
+                          color: fg,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Text(
-                          l10n.toGo,
-                          style: textTheme.titleMediumEmphasized?.copyWith(
-                            color: fg.withValues(alpha: 0.9),
-                          ),
+                    ),
+                    const SizedBox(width: 8),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Text(
+                        l10n.toGo,
+                        style: textTheme.titleMediumEmphasized?.copyWith(
+                          color: fg.withValues(alpha: 0.9),
                         ),
-                      ),
-                    ],
-                  ),
-                  if (nextLabel != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      nextLabel,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: fg.withValues(alpha: 0.8),
                       ),
                     ),
                   ],
-                  const SizedBox(height: 14),
-                  WavyProgress(
-                    progress: status.progress,
-                    color: fg,
-                    trackColor: fg.withValues(alpha: 0.22),
-                    semanticLabel: l10n.breakProgress,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.nextClass(next.name, startLabel),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: fg.withValues(alpha: 0.8),
                   ),
-                ],
+                ),
+                const SizedBox(height: 14),
+                WavyProgress(
+                  progress: status.progress,
+                  color: fg,
+                  trackColor: fg.withValues(alpha: 0.22),
+                  semanticLabel: l10n.breakProgress,
+                ),
               ],
             ),
           ),
@@ -703,9 +681,7 @@ class _TodayList extends StatelessWidget {
               now: now,
               isNow: blocks[i].id == currentId,
               isNext: blocks[i].id == nextId,
-              isDone:
-                  currentId != blocks[i].id &&
-                  minuteOf(now) >= blocks[i].endMinute,
+              isDone: hasEnded(blocks[i], now),
               onTap: () => onEdit(blocks[i]),
             ),
           ],
@@ -737,7 +713,6 @@ class _TodayRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final style = styleFor(context, block.name);
-    final dim = isDone && !isNow;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -747,7 +722,7 @@ class _TodayRow extends StatelessWidget {
           child: Row(
             children: [
               Opacity(
-                opacity: dim ? 0.55 : 1,
+                opacity: isDone ? 0.55 : 1,
                 child: Container(
                   width: 42,
                   height: 42,
@@ -768,7 +743,9 @@ class _TodayRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.titleSmallEmphasized?.copyWith(
-                        color: dim ? scheme.onSurfaceVariant : scheme.onSurface,
+                        color: isDone
+                            ? scheme.onSurfaceVariant
+                            : scheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 1),
