@@ -85,8 +85,6 @@ class ClassCard extends StatelessWidget {
                       Text(
                         '${formatTimeRange(context, block)}  ·  '
                         '${formatDuration(block.durationMinutes)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: textTheme.labelMedium?.copyWith(color: onSoft),
                       ),
                     ],

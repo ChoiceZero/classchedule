@@ -85,4 +85,11 @@ void main() {
       }
     }
   });
+
+  test('"Physical" alone does not make a class sport', () {
+    IconData icon(String name) => styleForSubject(name, Brightness.light).icon;
+    expect(icon('Physical Science'), icon('Science'));
+    expect(icon('Physical Geography'), icon('Geography'));
+    expect(icon('Physical Training'), icon('Sport'));
+  });
 }

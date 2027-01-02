@@ -85,7 +85,6 @@ const Map<String, _SubjectFamily> _keywords = {
   'technology': _SubjectFamily.computing,
   'robotics': _SubjectFamily.computing,
   // Sport
-  'physical': _SubjectFamily.sport,
   'sport': _SubjectFamily.sport,
   'sports': _SubjectFamily.sport,
   'gym': _SubjectFamily.sport,
@@ -110,6 +109,8 @@ const Map<String, _SubjectFamily> _stems = {
   'chimi': _SubjectFamily.science,
   'chemie': _SubjectFamily.science,
   'fisic': _SubjectFamily.science,
+  // Not a whole word above: "Physical Science" is science.
+  'physical': _SubjectFamily.sport,
   'physi': _SubjectFamily.science,
   'cienc': _SubjectFamily.science,
   'naturwiss': _SubjectFamily.science,

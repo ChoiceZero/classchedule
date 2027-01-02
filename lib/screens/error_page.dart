@@ -25,9 +25,11 @@ class ErrorPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phone = WidgetsBinding.instance.platformDispatcher;
-    final code = language ?? phone.locale.languageCode;
     final l10n = lookupAppLocalizations(
-      Locale(languageNames.containsKey(code) ? code : 'en'),
+      // The same choice as MaterialApp makes.
+      basicLocaleListResolution([
+        if (language case final code?) Locale(code) else ...phone.locales,
+      ], AppLocalizations.supportedLocales),
     );
     return Directionality(
       textDirection: TextDirection.ltr,

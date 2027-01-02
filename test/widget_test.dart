@@ -1060,8 +1060,12 @@ void main() {
   });
 
   testWidgets('The error page works without the app around it', (tester) async {
-    tester.platformDispatcher.localeTestValue = const Locale('de');
-    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+    // The first one the app has, as everywhere else in the app.
+    tester.platformDispatcher.localesTestValue = const [
+      Locale('eu', 'ES'),
+      Locale('de', 'DE'),
+    ];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     var retries = 0;
     await tester.pumpWidget(ErrorPage(onRetry: () => retries++));
     await tester.tap(find.text('Noch einmal versuchen'));

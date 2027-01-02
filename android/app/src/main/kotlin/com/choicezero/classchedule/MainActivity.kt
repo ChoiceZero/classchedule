@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -14,11 +15,24 @@ import kotlin.concurrent.thread
 private const val SAVE_FILE = 1
 private const val OPEN_FILE = 2
 private const val MAX_FILE_BYTES = 1024 * 1024
+private const val FILE_TEXT = "fileText"
 
 class MainActivity : FlutterActivity() {
     // The file dialog that is open: who waits for it, and what to save.
     private var fileResult: MethodChannel.Result? = null
     private var fileText = ""
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        savedInstanceState?.getString(FILE_TEXT)?.let { fileText = it }
+    }
+
+    // Android can end the app while the dialog is open. Without the text, the
+    // file the user picked would stay empty.
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(FILE_TEXT, fileText)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -65,7 +79,8 @@ class MainActivity : FlutterActivity() {
 
     private fun showFileDialog(intent: Intent, request: Int, result: MethodChannel.Result) {
         if (fileResult != null) {
-            result.error("busy", "A file dialog is already open", null)
+            // A double tap. The dialog that is open answers the first one.
+            result.success(null)
             return
         }
         fileResult = result
@@ -86,32 +101,35 @@ class MainActivity : FlutterActivity() {
             return
         }
         // Null if Android restarted the app while the dialog was open.
-        val result = fileResult ?: return
+        val result = fileResult
         fileResult = null
+        val text = fileText
+        fileText = ""
         val uri = data?.data
         if (resultCode != Activity.RESULT_OK || uri == null) {
-            result.success(null)
+            result?.success(null)
             return
         }
-        val text = fileText
+        // A save still works then, but nobody waits for the text of a file.
+        if (result == null && (requestCode == OPEN_FILE || text.isEmpty())) return
         // The file can be on a slow drive.
         thread {
             val answer: () -> Unit = try {
                 if (requestCode == SAVE_FILE) {
                     write(uri, text)
-                    ({ result.success(true) })
+                    ({ result?.success(true) })
                 } else {
                     val content = read(uri)
                     if (content == null) {
-                        ({ result.error("size", "The file is over 1 MB", null) })
+                        ({ result?.error("size", "The file is over 1 MB", null) })
                     } else {
-                        ({ result.success(content) })
+                        ({ result?.success(content) })
                     }
                 }
             } catch (error: Exception) {
                 // The app that provides the file can throw anything, and
                 // uncaught in a thread it would end this app.
-                ({ result.error("file", error.message, null) })
+                ({ result?.error("file", error.message, null) })
             }
             runOnUiThread(answer)
         }

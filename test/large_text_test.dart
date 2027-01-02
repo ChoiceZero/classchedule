@@ -6,6 +6,7 @@ import 'package:classchedule/models/sample_data.dart';
 import 'package:classchedule/store/schedule_store.dart';
 import 'package:classchedule/store/settings_store.dart';
 import 'package:classchedule/widgets/class_card.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -74,5 +75,54 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpWidget(const SizedBox());
     });
+
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('no time is cut in $language at $scale', (tester) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = const Size(360, 760);
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        SharedPreferences.setMockInitialValues({
+          SettingsStore.languageKey: language,
+        });
+        final prefs = await SharedPreferences.getInstance();
+        final store = ScheduleStore(prefs);
+        await store.replaceAll(
+          sampleWeekIn(lookupAppLocalizations(Locale(language))),
+        );
+        void expectWholeTimes() {
+          for (final element in find.byType(RichText).evaluate()) {
+            final text = element.renderObject! as RenderParagraph;
+            final content = text.text.toPlainText();
+            if (!content.contains(RegExp(r'\d'))) continue;
+            expect(text.didExceedMaxLines, isFalse, reason: content);
+          }
+        }
+
+        for (final now in [
+          DateTime(2026, 12, 24, 10, 20), // in class
+          DateTime(2026, 12, 23, 17, 47), // 14 h 13 min to go
+          DateTime(2026, 12, 26, 9, 10), // next on another day
+        ]) {
+          await tester.pumpWidget(
+            ClasscheduleApp(
+              key: ValueKey(now),
+              store: store,
+              settings: SettingsStore(prefs),
+              clock: () => now,
+            ),
+          );
+          await tester.pump();
+          expectWholeTimes();
+          await tester.tap(find.byIcon(Icons.play_circle_rounded));
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          expectWholeTimes();
+        }
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
   }
 }
