@@ -218,14 +218,15 @@ class _ActiveClassHero extends StatelessWidget {
                   children: [
                     Icon(Icons.bolt_rounded, size: 18, color: scheme.onPrimary),
                     const SizedBox(width: 6),
-                    Text(
-                      context.l10n.inClass,
-                      style: textTheme.labelSmallEmphasized?.copyWith(
-                        color: scheme.onPrimary,
-                        letterSpacing: 1.2,
+                    Expanded(
+                      child: Text(
+                        context.l10n.inClass,
+                        style: textTheme.labelSmallEmphasized?.copyWith(
+                          color: scheme.onPrimary,
+                          letterSpacing: 1.2,
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     Container(
                       width: 48,
                       height: 48,
@@ -255,20 +256,17 @@ class _ActiveClassHero extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 22),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                // Two lines when a long time leaves no room for one.
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  spacing: 8,
                   children: [
-                    Flexible(
-                      child: Text(
-                        formatRemaining(context.l10n, remaining),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.displaySmallEmphasized?.copyWith(
-                          color: scheme.onPrimary,
-                        ),
+                    Text(
+                      formatRemaining(context.l10n, remaining),
+                      style: textTheme.displaySmallEmphasized?.copyWith(
+                        color: scheme.onPrimary,
                       ),
                     ),
-                    const SizedBox(width: 8),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
                       child: Text(
@@ -393,20 +391,17 @@ class _RestHero extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 22),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                // Two lines when a long time leaves no room for one.
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  spacing: 8,
                   children: [
-                    Flexible(
-                      child: Text(
-                        formatRemaining(l10n, status.remainingRest!),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.displaySmallEmphasized?.copyWith(
-                          color: fg,
-                        ),
+                    Text(
+                      formatRemaining(l10n, status.remainingRest!),
+                      style: textTheme.displaySmallEmphasized?.copyWith(
+                        color: fg,
                       ),
                     ),
-                    const SizedBox(width: 8),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
                       child: Text(
@@ -421,8 +416,6 @@ class _RestHero extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   l10n.nextClass(next.name, startLabel),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   style: textTheme.bodySmall?.copyWith(
                     color: fg.withValues(alpha: 0.8),
                   ),
@@ -579,53 +572,61 @@ class _UpNextCard extends StatelessWidget {
               ),
               const SizedBox(width: 14),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                // Two lines when the name and the countdown need them.
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 10,
+                  runSpacing: 8,
                   children: [
-                    Text(
-                      block.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.titleMediumEmphasized,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          block.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleMediumEmphasized,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${formatDayLabel(context.l10n, now, start)} · '
+                          '${formatTimeValue(context.l10n, start.hour * 60 + start.minute, use24Hour: uses24HourClock(context))}',
+                          style: textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${formatDayLabel(context.l10n, now, start)} · '
-                      '${formatTimeValue(context.l10n, start.hour * 60 + start.minute, use24Hour: uses24HourClock(context))}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: ShapeDecoration(
-                  color: scheme.secondaryContainer,
-                  shape: RoundedSuperellipseBorder(
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.hourglass_bottom_rounded,
-                      size: 15,
-                      color: scheme.onSecondaryContainer,
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      formatCountdown(context.l10n, wait),
-                      style: textTheme.labelSmallEmphasized?.copyWith(
-                        color: scheme.onSecondaryContainer,
+                      decoration: ShapeDecoration(
+                        color: scheme.secondaryContainer,
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.hourglass_bottom_rounded,
+                            size: 15,
+                            color: scheme.onSecondaryContainer,
+                          ),
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              formatCountdown(context.l10n, wait),
+                              style: textTheme.labelSmallEmphasized?.copyWith(
+                                color: scheme.onSecondaryContainer,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -752,8 +753,6 @@ class _TodayRow extends StatelessWidget {
                     Text(
                       '${formatTimeRange(context, block)}  ·  '
                       '${formatDuration(block.durationMinutes)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: textTheme.labelSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
